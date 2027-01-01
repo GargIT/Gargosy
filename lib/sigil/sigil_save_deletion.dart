@@ -12,7 +12,8 @@ import '../core/save/save_strategy.dart';
 /// for the game ([read]: the files it read, full paths; [unit]: what it
 /// collected), planned for deleting. sigil picks the game's saves, so
 /// nothing here guesses from ids:
-/// - a file in a save folder (a PCSX2 folder card's, PSP's `SAVEDATA`):
+/// - a file in a save folder (a PCSX2 folder card's, PSP's `SAVEDATA`, a
+///   Wii title's `data`):
 ///   sigil read only the game's folders, and each goes whole;
 /// - a PS1 or PS2 card file: the unit is a card holding only the game's
 ///   saves, and those come off the card; the other games' stay;
@@ -66,7 +67,12 @@ LocalSaveDeletion planSigilSaveDeletion(List<String> read, Uint8List? unit) {
 /// `_pcsx2_superblock`) or in PSP's `SAVEDATA`.
 bool _isSaveFolder(String folder) {
   final parent = p.dirname(folder);
-  return p.basename(parent).toUpperCase() == 'SAVEDATA' || io.File(p.join(parent, '_pcsx2_superblock')).existsSync();
+  // A Wii title's `Wii\title\<category>\<code>\data` (#330).
+  final wii =
+      p.basename(folder).toLowerCase() == 'data' && p.basename(p.dirname(p.dirname(parent))).toLowerCase() == 'title';
+  return wii ||
+      p.basename(parent).toUpperCase() == 'SAVEDATA' ||
+      io.File(p.join(parent, '_pcsx2_superblock')).existsSync();
 }
 
 /// The saves on sigil's unit, when it's a PS1 or PS2 card.

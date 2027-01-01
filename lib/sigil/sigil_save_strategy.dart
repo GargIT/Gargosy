@@ -4,6 +4,7 @@ import 'package:archive/archive.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 
+import '../core/emulator/platform_slugs.dart';
 import '../core/romm/game_id_resolver.dart';
 import '../core/romm/romm_models.dart';
 import '../core/save/local_save_deletion.dart';
@@ -12,6 +13,7 @@ import '../core/save/save_strategy.dart';
 import '../core/save/state_sync_capable.dart';
 import '../core/save/strategies/retroarch_save_strategy.dart';
 import '../core/storage/ini_file.dart';
+import '../l10n/tr.dart';
 import '../emulators/pcsx2_folder_card.dart';
 import 'rom_game_ids.dart';
 import 'sigil_save_deletion.dart';
@@ -110,7 +112,14 @@ final sigilEmulators = <String, SigilEmulator>{
     id: 'dolphin',
     layout: 'dolphin_standalone',
     saveRoot: '.',
-    platforms: const {'ngc': 'gamecube', 'gc': 'gamecube', 'gamecube': 'gamecube'},
+    platforms: const {
+      'ngc': 'gamecube',
+      'gc': 'gamecube',
+      'gamecube': 'gamecube',
+      // sigil 2 (#330): Wii saves, one folder per title under
+      // Wii\title\<category>\<code>\data, in the same profile folder.
+      'wii': 'wii',
+    },
     options: (dir) => _ini(p.join(dir, 'Config', 'Dolphin.ini'), 'Core', const ['SlotA', 'MemoryCardSize']),
   ),
   'ppsspp': const SigilEmulator(
@@ -130,8 +139,8 @@ final sigilEmulators = <String, SigilEmulator>{
   // (sigil's rows are named so; a core with no row takes the libretro
   // default, `{stem}.srm`). Only the systems sigil collects and restores
   // for, and that were checked on real files (test/unit/sigil_retroarch_test):
-  // SNES, GBA, Genesis, NES, NDS and arcade are refused by sigil's sync and
-  // stay with RetroArchSaveStrategy.
+  // SNES, NES and arcade are refused by sigil's sync and stay with
+  // RetroArchSaveStrategy.
   'retroarch': SigilEmulator(
     id: 'retroarch',
     layout: '',
@@ -150,8 +159,49 @@ final sigilEmulators = <String, SigilEmulator>{
       'game-boy': 'gb',
       'gbc': 'gbc',
       'game-boy-color': 'gbc',
+      // sigil 2 (#330): the default row (`{stem}.srm`) for mGBA's and
+      // VBA-M's cores, its own rows for gpSP and VBA Next.
+      'gba': 'gba',
+      'game-boy-advance': 'gba',
+      'game-boy-micro': 'gba',
+      // sigil 2 (#330): cartridges take the default row (`{stem}.srm`) in
+      // genesis_plus_gx, picodrive and the others.
+      'genesis': 'genesis',
+      'genesis-slash-megadrive': 'genesis',
+      'megadrive': 'genesis',
+      'md': 'genesis',
+      'sega32': '32x',
+      '32x': '32x',
+      'sms': 'sms',
+      'mastersystem': 'sms',
+      'gamegear': 'gamegear',
+      'gg': 'gamegear',
+      // sigil 2 (#330): the legacy melonDS core's `{stem}.sav`, DeSmuME's
+      // `.dsv`, melonDS DS through RetroArch's `{stem}.srm` (the default
+      // row). DSi platforms stay out: DSiWare keeps its title data
+      // beside the save (RetroArchSaveStrategy.dsiTitleData).
+      'nds': 'nds',
+      'nintendo-ds': 'nds',
+      'ds': 'nds',
+      // sigil 2 (#330): backup RAM volumes, shared per BIOS or per game by
+      // the core's options; a save on a shared volume no rule gives a game
+      // is listed for the player to claim (#56).
+      'saturn': 'saturn',
+      'segacd': 'segacd',
+      'sega-cd': 'segacd',
+      'mega-cd': 'segacd',
     },
-    layoutFor: (game, base) => base is RetroArchSaveStrategy ? base.coreIdFor(game) : null,
+    layoutFor: (game, base) {
+      if (base is! RetroArchSaveStrategy) return null;
+      final core = base.coreIdFor(game);
+      // A core on these platforms that sigil has no row for writes its own
+      // files (DeSmuME 2015, Genesis Plus GX Wide's Sega CD): it stays with
+      // RetroArch's strategy.
+      final slug = game.platformSlug?.toLowerCase() ?? '';
+      final rows = _coreRows[_retroArchPlatforms[slug] ?? _retroArchPlatforms[canonicalPlatformSlug(slug)]];
+      if (rows != null && !rows.contains(core)) return null;
+      return core;
+    },
     // sigil's docs: LRPS2's shared cards are in <system>\pcsx2\memcards;
     // with Shared Memory Cards off, a game's own card is in the save folder.
     saveRootFor: (layout, options) => layout == 'pcsx2' && options['pcsx2_shared_memory_cards'] != 'disabled'
@@ -163,12 +213,46 @@ final sigilEmulators = <String, SigilEmulator>{
       romPath: romPath,
     ),
   ),
+  // Standalone melonDS saves the raw `{stem}.sav` in <data>\portable\saves,
+  // as the legacy melonDS core does (sigil's `melonds` row).
+  'melonds': const SigilEmulator(
+    id: 'melonds',
+    layout: 'melonds',
+    saveRoot: 'portable/saves',
+    platforms: {'nds': 'nds', 'nintendo-ds': 'nds', 'ds': 'nds'},
+  ),
   'mgba': const SigilEmulator(
     id: 'mgba',
     layout: 'mgba_standalone',
     saveRoot: 'saves',
-    platforms: {'gb': 'gb', 'game-boy': 'gb', 'gbc': 'gbc', 'game-boy-color': 'gbc'},
+    platforms: {
+      'gb': 'gb',
+      'game-boy': 'gb',
+      'gbc': 'gbc',
+      'game-boy-color': 'gbc',
+      'gba': 'gba',
+      'game-boy-advance': 'gba',
+      'game-boy-micro': 'gba',
+    },
   ),
+};
+
+const _retroArchPlatforms = {
+  'nds': 'nds',
+  'nintendo-ds': 'nds',
+  'ds': 'nds',
+  'saturn': 'saturn',
+  'segacd': 'segacd',
+  'sega-cd': 'segacd',
+  'mega-cd': 'segacd',
+};
+
+/// sigil's platforms where only some cores have a row: the cores that do
+/// (melonDS DS takes the default row, RetroArch's own `{stem}.srm`).
+const _coreRows = {
+  'nds': {'melonds', 'melondsds', 'desmume'},
+  'saturn': {'mednafen_saturn', 'kronos', 'yabause', 'yabasanshiro'},
+  'segacd': {'genesis_plus_gx'},
 };
 
 /// RetroArch's core options for a game, as RetroArch reads them: the
@@ -295,7 +379,14 @@ class SigilSaveStrategy extends SaveStrategy {
   /// The state of the last collect per game, committed in [afterUpload].
   final _pending = <String, Uint8List>{};
 
-  String? _sigilPlatform(Game game) => emulator.platforms[game.platformSlug?.toLowerCase()];
+  /// sigil's platform for [game]: its RomM slug, or the system a hardware
+  /// variant's slug stands for (`sega-nomad` is `genesis`).
+  String? _sigilPlatform(Game game) {
+    final slug = game.platformSlug?.toLowerCase();
+    // DSi (DSiWare's title data beside the save) isn't sigil's.
+    if (slug == null || slug.startsWith('nintendo-dsi')) return null;
+    return emulator.platforms[slug] ?? emulator.platforms[canonicalPlatformSlug(slug)];
+  }
 
   /// sigil's layout for [game]: the emulator's, or (RetroArch) its core's.
   String? _layout(Game game) {
@@ -390,7 +481,7 @@ class SigilSaveStrategy extends SaveStrategy {
   /// Platforms whose save is the game's own file, named after the ROM
   /// (Game Boy's `.sav`, RetroArch's `.srm`): what sigil reads for one is
   /// that game's alone.
-  static const _ownFilePlatforms = {'gb', 'gbc', 'n64'};
+  static const _ownFilePlatforms = {'gb', 'gbc', 'gba', 'n64', 'genesis', '32x', 'sms', 'gamegear', 'nds'};
 
   /// Gargosy (#94): the files sigil's collect reads for the game, inside
   /// the save root. A Game Boy or N64 save is those files; on a PS1 or PS2
@@ -409,6 +500,11 @@ class SigilSaveStrategy extends SaveStrategy {
       throw SaveSyncNotPossibleException(
         "it's on a ${platform == 'gamecube' ? 'memory card' : 'VMU'} other games share, "
         "and Gargosy can't take one game's save off it yet",
+      );
+    }
+    if (platform == 'saturn' || platform == 'segacd') {
+      throw SaveSyncNotPossibleException(
+        tr("it's in backup RAM other games may share, and Gargosy can't take one game's save out of it yet"),
       );
     }
     final SigilSyncCall call;
@@ -563,7 +659,7 @@ class SigilSaveStrategy extends SaveStrategy {
     String romPath,
     String platform,
   ) async {
-    if (platform == 'gb' || platform == 'gbc' || platform == 'n64') {
+    if (_ownFilePlatforms.contains(platform)) {
       return (titleId: null, rawSerial: null, saveId: null, usage: null, gameIds: const <String>[]);
     }
     final disc = platform == 'ps2' || platform == 'psx';
@@ -575,8 +671,18 @@ class SigilSaveStrategy extends SaveStrategy {
         ? GameIdResolver.discSerial(game, romPath)
         : platform == 'psp'
         ? GameIdResolver.discFolderId('sigil ${game.name}', game)
+        : platform == 'wii'
+        ? _wiiTitleId(game.titleId)
         : GameIdResolver.clean(game.titleId);
     String? saveId = GameIdResolver.clean(game.saveTarget);
+    // A Wii save's folder is under its ticket's category (00010004 for a
+    // disc that installs a channel), which only the disc says: read it
+    // unless RomM gave the whole `<category>/<code>`.
+    final wiiFromRomm = platform == 'wii' ? titleId : null;
+    if (platform == 'wii' && !(saveId?.contains('/') ?? false)) {
+      saveId = null;
+      titleId = null;
+    }
     int? usage = game.saveTargetLayout?.index;
     String? rawSerial = platform == 'gamecube' ? saveId : null;
     if (platform == 'psp' && titleId != null) {
@@ -593,6 +699,13 @@ class SigilSaveStrategy extends SaveStrategy {
         usage = usage ?? read.usage;
       }
     }
+    if (titleId == null && wiiFromRomm != null) {
+      // The disc couldn't be read: RomM's id alone, which sigil places
+      // under 00010000, where most discs keep their saves.
+      titleId = wiiFromRomm;
+      saveId = wiiFromRomm.toLowerCase();
+      usage ??= 4; // folder-split, as sigil gives a disc
+    }
     if (titleId == null) {
       debugPrint('[Sigil] ${emulator.id} ${game.name}: no game id from RomM or the ROM');
       return (titleId: null, rawSerial: null, saveId: null, usage: null, gameIds: const <String>[]);
@@ -600,6 +713,18 @@ class SigilSaveStrategy extends SaveStrategy {
     // Every id the saves may carry: this disc's and the set's (sigil.h).
     final gameIds = {titleId, ?setId}.toList();
     return (titleId: titleId, rawSerial: rawSerial, saveId: saveId, usage: usage, gameIds: gameIds);
+  }
+
+  /// RomM's Wii title id as sigil's, the hex of the disc's 4 ASCII
+  /// characters (`RZTE` is `525A5445`); null when it's neither.
+  static String? _wiiTitleId(String? id) {
+    final clean = GameIdResolver.clean(id);
+    if (clean == null) return null;
+    if (RegExp(r'^[0-9A-Fa-f]{8}$').hasMatch(clean)) return clean.toUpperCase();
+    if (RegExp(r'^[0-9A-Z]{4}$').hasMatch(clean)) {
+      return clean.codeUnits.map((c) => c.toRadixString(16).padLeft(2, '0')).join().toUpperCase();
+    }
+    return null;
   }
 
   /// When the game's save was written: the newest file sigil read inside
@@ -624,6 +749,10 @@ class SigilSaveStrategy extends SaveStrategy {
       -5 || -4 => "sigil can't read $filename as a save of this game$what.",
       -16 => 'More than one memory card could be the one the emulator uses$what.',
       -10 => 'A save with that name is already there$what.',
+      -12 => tr(
+        'Another game changed the backup RAM this save goes in since it last synced{0}. Play that game once so its save goes to RomM, then try again.',
+        [what],
+      ),
       -15 => "The emulator's settings keep no file for part of this save$what.",
       _ => "$filename couldn't be put in place: ${e.message}$what.",
     };

@@ -1192,4 +1192,7 @@ const svText = <String, String>{
   "Installed with {0}: update it with {1}": "Installerad med {0}: uppdatera med {1}",
   "Update with {0}": "Uppdatera med {0}",
   "winget keeps this Gargosy folder in its own package folder. Uninstalling with --purge, or from Windows' Installed apps, can delete your ROMs, emulators and saves with it. Back up the userdata folder first.": "winget har den här Gargosy-mappen i sin egen paketmapp. Avinstallerar du med --purge, eller från Windows Installerade appar, kan dina ROM:ar, emulatorer och sparningar raderas med den. Säkerhetskopiera mappen userdata först.",
+  "it's in backup RAM other games may share, and Gargosy can't take one game's save out of it yet":
+      "den ligger i backup-RAM som andra spel kan dela, och Gargosy kan inte ta ut ett spels sparning ur det än",
+  "Another game changed the backup RAM this save goes in since it last synced{0}. Play that game once so its save goes to RomM, then try again.": "Ett annat spel har ändrat backup-RAM:et som sparningen ska in i sedan det senast synkades{0}. Spela det spelet en gång så att dess sparning kommer till RomM, och försök sedan igen.",
 };

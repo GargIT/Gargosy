@@ -517,3 +517,12 @@ The other emulators (`docs/emulator-profiles.md` "Screenshots"; read from their 
 
 187. [x] On the Platforms tab, the platform logos look as sharp as in 0.10.0 (at 100 % and 150 % text, and in fullscreen), and so does a platform without covers, whose logo is drawn large, and the focused card's logo (a little larger). Moving through the platforms and switching to Collections and back feels smoother than before.
 188. [x] Covers on Home, the Collections tab, a gallery and a platform's fan look as in 0.10.0. A cover still loading shows the dark placeholder art and fades in over it; a game without a cover shows the placeholder with its title; a collection whose cover RomM doesn't have shows the placeholder in that place. Achievement badges on a game page look as before.
+
+## argosy-sigil 2.3 and more systems through it (#330)
+
+189. [ ] With 0.11.0 save a game on each system Gargosy synced through sigil (PS1 in DuckStation and RetroArch, PS2 in PCSX2 and LRPS2, GameCube, PSP, Dreamcast, N64, Game Boy and Game Boy Color), then update to this build: each save comes down on another profile or PC and plays, and a new save goes up.
+190. [ ] GBA in RetroArch (mGBA core) and in standalone mGBA: a save uploaded by 0.11.0 comes down and plays, a new one goes up, and the save plays in RomM's web player and in Argosy. A game never saved uploads nothing.
+191. [ ] A Mega Drive, a Master System and a Game Gear game in RetroArch (Genesis Plus GX): a save uploaded by 0.11.0 comes down and plays; a new one goes up.
+192. [ ] DS in RetroArch (melonDS DS, then DeSmuME) and in standalone melonDS: a save uploaded by 0.11.0 comes down and plays in each, and a save made in one plays in the others. A DSiWare game keeps syncing as before.
+193. [ ] Saturn in RetroArch (Beetle Saturn) and Sega CD (Genesis Plus GX), two games each: each game's save comes down on another profile beside the other game's, and neither is lost. A save on the shared backup RAM sigil can't tie to a game shows under Unclaimed saves.
+194. [ ] Wii in Dolphin: a save uploaded by 0.11.0 (Mario Kart Wii, whose save is under 00010004, and a game under 00010000) comes down and plays; a new one goes up, and it restores in Argosy. Deleting this PC's save on the Saves tab takes only that game's save.
