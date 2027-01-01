@@ -122,6 +122,12 @@ void main() {
     expect(io.File(path).existsSync(), isTrue);
   });
 
+  test("RomM 5.5's arcade platforms keep their sets zipped too (#329)", () {
+    for (final slug in ['arcade', 'mame', 'mame-advmame', 'fbneo', 'fba', 'naomi', 'atomiswave']) {
+      expect(RomPreparer.zipPlatforms, contains(slug), reason: slug);
+    }
+  });
+
   test('no room to unpack (#142): refused before unpacking; the zip stays', () async {
     final ps2 = game(4, 'Okami', platform: 'ps2', fsName: 'Okami.zip');
     final path = files.pathFor(ps2);

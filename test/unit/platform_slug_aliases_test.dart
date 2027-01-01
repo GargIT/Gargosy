@@ -34,6 +34,15 @@ void main() {
     expect(getDefaultCoreForSlug('wonderswan-color'), 'mednafen_wswan_libretro');
   });
 
+  test("RomM 5.5's arcade families (#329): FBNeo's and MAME's slugs play in their own cores", () {
+    expect(getDefaultCoreForSlug('fbneo'), 'fbneo_libretro');
+    expect(getDefaultCoreForSlug('fba'), 'fbneo_libretro');
+    expect(getCoresForSlug('fba').map((c) => c.id), getCoresForSlug('fbneo').map((c) => c.id));
+    expect(getDefaultCoreForSlug('mame-advmame'), getDefaultCoreForSlug('mame'));
+    expect(getCoresForSlug('mame-advmame').map((c) => c.id), getCoresForSlug('mame').map((c) => c.id));
+    expect(getCoresForSlug('mame').map((c) => c.id), contains('mame_libretro'));
+  });
+
   test('aliases never shadow a slug Gargosy already knows', () {
     for (final romm in kPlatformSlugAliases.keys) {
       final listed = kRetroArchCores.any((c) => c.platforms.contains(romm));

@@ -55,7 +55,17 @@ class RomPreparer {
 
   /// Platforms whose zip is the game itself (arcade sets): never unpacked.
   static const zipPlatforms = {
-    'arcade', 'mame', 'fbneo', 'neogeo', 'neo-geo', 'neogeoaes', 'neogeomvs', 'neo-geo-aes', 'neo-geo-mvs', //
+    'arcade',
+    'mame',
+    'mame-advmame',
+    'fbneo',
+    'fba',
+    'neogeo',
+    'neo-geo',
+    'neogeoaes',
+    'neogeomvs',
+    'neo-geo-aes',
+    'neo-geo-mvs', //
     'cps1', 'cps2', 'cps3', 'naomi', 'naomi2', 'atomiswave',
   };
 

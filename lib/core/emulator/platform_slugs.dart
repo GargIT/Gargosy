@@ -65,6 +65,9 @@ const Map<String, String> kPlatformSlugAliases = {
   'thomson-mo5': 'mo5',
   'bbcmicro': 'b2',
   'appleii': 'apple2',
+  // Arcade: RomM 5.5 names arcade games by emulator family (#329)
+  'fba': 'fbneo',
+  'mame-advmame': 'mame',
   // Other
   'fairchild-channel-f': 'channelf',
   'odyssey-2': 'odyssey2',
