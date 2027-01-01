@@ -112,7 +112,14 @@ final sigilEmulators = <String, SigilEmulator>{
     id: 'dolphin',
     layout: 'dolphin_standalone',
     saveRoot: '.',
-    platforms: const {'ngc': 'gamecube', 'gc': 'gamecube', 'gamecube': 'gamecube'},
+    platforms: const {
+      'ngc': 'gamecube',
+      'gc': 'gamecube',
+      'gamecube': 'gamecube',
+      // sigil 2 (#330): Wii saves, one folder per title under
+      // Wii\title\<category>\<code>\data, in the same profile folder.
+      'wii': 'wii',
+    },
     options: (dir) => _ini(p.join(dir, 'Config', 'Dolphin.ini'), 'Core', const ['SlotA', 'MemoryCardSize']),
   ),
   'ppsspp': const SigilEmulator(
@@ -664,8 +671,18 @@ class SigilSaveStrategy extends SaveStrategy {
         ? GameIdResolver.discSerial(game, romPath)
         : platform == 'psp'
         ? GameIdResolver.discFolderId('sigil ${game.name}', game)
+        : platform == 'wii'
+        ? _wiiTitleId(game.titleId)
         : GameIdResolver.clean(game.titleId);
     String? saveId = GameIdResolver.clean(game.saveTarget);
+    // A Wii save's folder is under its ticket's category (00010004 for a
+    // disc that installs a channel), which only the disc says: read it
+    // unless RomM gave the whole `<category>/<code>`.
+    final wiiFromRomm = platform == 'wii' ? titleId : null;
+    if (platform == 'wii' && !(saveId?.contains('/') ?? false)) {
+      saveId = null;
+      titleId = null;
+    }
     int? usage = game.saveTargetLayout?.index;
     String? rawSerial = platform == 'gamecube' ? saveId : null;
     if (platform == 'psp' && titleId != null) {
@@ -682,6 +699,13 @@ class SigilSaveStrategy extends SaveStrategy {
         usage = usage ?? read.usage;
       }
     }
+    if (titleId == null && wiiFromRomm != null) {
+      // The disc couldn't be read: RomM's id alone, which sigil places
+      // under 00010000, where most discs keep their saves.
+      titleId = wiiFromRomm;
+      saveId = wiiFromRomm.toLowerCase();
+      usage ??= 4; // folder-split, as sigil gives a disc
+    }
     if (titleId == null) {
       debugPrint('[Sigil] ${emulator.id} ${game.name}: no game id from RomM or the ROM');
       return (titleId: null, rawSerial: null, saveId: null, usage: null, gameIds: const <String>[]);
@@ -689,6 +713,18 @@ class SigilSaveStrategy extends SaveStrategy {
     // Every id the saves may carry: this disc's and the set's (sigil.h).
     final gameIds = {titleId, ?setId}.toList();
     return (titleId: titleId, rawSerial: rawSerial, saveId: saveId, usage: usage, gameIds: gameIds);
+  }
+
+  /// RomM's Wii title id as sigil's, the hex of the disc's 4 ASCII
+  /// characters (`RZTE` is `525A5445`); null when it's neither.
+  static String? _wiiTitleId(String? id) {
+    final clean = GameIdResolver.clean(id);
+    if (clean == null) return null;
+    if (RegExp(r'^[0-9A-Fa-f]{8}$').hasMatch(clean)) return clean.toUpperCase();
+    if (RegExp(r'^[0-9A-Z]{4}$').hasMatch(clean)) {
+      return clean.codeUnits.map((c) => c.toRadixString(16).padLeft(2, '0')).join().toUpperCase();
+    }
+    return null;
   }
 
   /// When the game's save was written: the newest file sigil read inside

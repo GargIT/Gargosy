@@ -667,6 +667,69 @@ void main() {
     expect(await s.getSaveFiles(zelda, r'D:\roms\ngc\Zelda (USA).rvz'), hasLength(1));
   });
 
+  group('Wii in Dolphin (#330)', () {
+    late String dir;
+    late SigilSaveStrategy s;
+    setUp(() {
+      dir = p.join(tmp.path, 'dolphin');
+      s = SigilSaveStrategy.forEmulator(
+        'dolphin',
+        base: null,
+        emulatorDir: () => dir,
+        states: states,
+        unitsDir: p.join(tmp.path, 'u'),
+      )!;
+    });
+    Game wii(Map<String, Object?> ids) =>
+        Game.fromJson({...gameJson(14, 'Kart', fsName: 'Kart (USA).rvz'), 'platform_slug': 'wii', ...ids});
+    const rom = r'D:\roms\wii\Kart (USA).rvz';
+    final banner = Uint8List.fromList([for (var i = 0; i < 4096; i++) (i * 7) & 0xFF]);
+    final data = Uint8List.fromList([for (var i = 0; i < 2048; i++) (i * 5 + 1) & 0xFF]);
+    Uint8List oldZip() {
+      // What Dolphin's strategy uploaded: the title folder, rooted at its code.
+      final a = Archive()
+        ..addFile(ArchiveFile('524d4345/data/banner.bin', banner.length, banner))
+        ..addFile(ArchiveFile('524d4345/data/rksys.dat', data.length, data));
+      return Uint8List.fromList(ZipEncoder().encodeBytes(a));
+    }
+
+    test("a title folder Dolphin's strategy uploaded comes back under RomM's category and goes up again", () async {
+      final kart = wii({
+        'title_id': '524D4345',
+        'save_target': '00010004/524d4345',
+        'save_target_layout': 'folder-split',
+      });
+      expect(await s.restoreSave(kart, rom, oldZip(), 'Kart (USA).zip'), isTrue);
+      final folder = p.join(dir, 'Wii', 'title', '00010004', '524d4345', 'data');
+      expect(io.File(p.join(folder, 'rksys.dat')).readAsBytesSync(), data);
+      expect(io.File(p.join(folder, 'banner.bin')).readAsBytesSync(), banner);
+      final up = await s.getSaveFiles(kart, rom);
+      expect(up, hasLength(1));
+      expect(s.uploadSlotFor(kart), 'autosave');
+    });
+
+    test("RomM's 4-letter id and an unreadable disc: the save goes under 00010000", () async {
+      final kart = wii({'title_id': 'RMCE'});
+      expect(await s.restoreSave(kart, rom, oldZip(), 'Kart (USA).zip'), isTrue);
+      expect(io.File(p.join(dir, 'Wii', 'title', '00010000', '524d4345', 'data', 'rksys.dat')).readAsBytesSync(), data);
+    });
+
+    test("deleting this PC's save takes the title's data folder, nothing else", () async {
+      final kart = wii({
+        'title_id': '524D4345',
+        'save_target': '00010004/524d4345',
+        'save_target_layout': 'folder-split',
+      });
+      await s.restoreSave(kart, rom, oldZip(), 'Kart (USA).zip');
+      final other = io.File(p.join(dir, 'Wii', 'title', '00010000', '525a5445', 'data', 'save.bin'))
+        ..createSync(recursive: true)
+        ..writeAsBytesSync([1, 2, 3]);
+      final plan = await s.saveDeletionFor(kart, rom);
+      expect(plan.folders.map((f) => f.path), [p.join(dir, 'Wii', 'title', '00010004', '524d4345', 'data')]);
+      expect(plan.folders.any((f) => p.isWithin(f.path, other.path)), isFalse);
+    });
+  });
+
   test("PSP: RomM's id as it may send it (ULUS-10064, no save_target) becomes the save folder prefix", () async {
     SigilSyncCall? seen;
     final s = SigilSaveStrategy.forEmulator(

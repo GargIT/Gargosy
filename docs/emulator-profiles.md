@@ -61,7 +61,7 @@ Checked on 2026-10-12 against argosy-sigil v1.0.0 and again on 2027-01-01 agains
 | Saturn, Sega CD (#330) | `mednafen_saturn`, `kronos`, `yabause`, `yabasanshiro`; Sega CD `genesis_plus_gx` | the game's saves from the backup RAM volumes | the game's saves put back beside the others' | wiring checked; the volumes themselves need real files (hand test 193). Genesis Plus GX Wide's Sega CD has no row and keeps RetroArch's strategy. Deleting this PC's save is refused |
 | Dreamcast | — | — | — | RetroArch's Flycast core isn't sent to sigil yet; standalone Flycast is |
 
-Standalone emulators through sigil since #330: mGBA for GBA too (`mgba_standalone`, `<stem>.sav` in `saves\`), and melonDS (`melonds`, `<stem>.sav` in `portable\saves`).
+Standalone emulators through sigil since #330: mGBA for GBA too (`mgba_standalone`, `<stem>.sav` in `saves\`), melonDS (`melonds`, `<stem>.sav` in `portable\saves`), and Dolphin for Wii too (`dolphin_standalone`: `Wii\title\<category>\<code>\data\`, the unit a zip of `<code>/data/…`, the shape Dolphin's own strategy uploaded; the category from RomM's `save_target` or the disc's ticket, 00010000 when neither can be read; deleting takes only that `data` folder).
 
 ## Save states (state-sync plan, #58–#66)
 
