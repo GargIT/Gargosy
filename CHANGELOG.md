@@ -22,6 +22,9 @@ What changed in each release of Gargosy. The format follows
   it in the library, Search and Home. The Filters sheet has genres and
   regions again, and a collection's page and Search can pick a platform
   again. RomM 5.5 sends these values from a new place (#326).
+- RomM 5.5's arcade platforms FinalBurn Alpha (`fba`) and AdvanceMAME
+  (`mame-advmame`) play in FinalBurn Neo and MAME, and their sets stay
+  zipped, as on the Arcade platform (#329).
 
 ## [0.11.0] - 2026-11-22
 
