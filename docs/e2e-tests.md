@@ -25,10 +25,14 @@ They are tagged `e2e`. Without `ROMM_E2E_URL` they are skipped, so a normal
 
 ## On CI
 
-`.github/workflows/e2e.yml` runs them on Linux, in two jobs:
+`.github/workflows/e2e.yml` runs them on Linux, in three jobs:
 
-- RomM 5.4.1, the version Gargosy is pinned to. It must pass.
-- RomM's newest (`latest`). A failure there doesn't hold a PR.
+- RomM 5.5.2, the version Gargosy is built against. It must pass.
+- RomM 5.4.1, the oldest RomM Gargosy supports. It must pass.
+- RomM's newest (`latest`). A failure there doesn't hold a PR. On `main`
+  and the Monday run it opens an issue named "E2E: RomM's newest release
+  fails" (or comments on the open one), so a new RomM that breaks a call
+  is seen (#328).
 
 They run on every PR, on `main`, and every Monday.
 
@@ -43,7 +47,8 @@ They run on every PR, on `main`, and every Monday.
 You can run it yourself on a Linux machine or in WSL with Docker:
 
 ```
-bash tool/e2e/start_romm.sh            # RomM 5.4.1
+bash tool/e2e/start_romm.sh            # RomM 5.5.2
+ROMM_VERSION=5.4.1 bash tool/e2e/start_romm.sh
 ROMM_VERSION=latest bash tool/e2e/start_romm.sh
 ```
 

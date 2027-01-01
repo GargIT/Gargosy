@@ -2,7 +2,7 @@
 # Throwaway: no volumes kept, a test library from make_roms.py.
 services:
   romm:
-    image: rommapp/romm:${ROMM_VERSION:-5.4.1}
+    image: rommapp/romm:${ROMM_VERSION:-5.5.2}
     environment:
       - DB_HOST=romm-db
       - DB_NAME=romm

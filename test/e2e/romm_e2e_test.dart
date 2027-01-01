@@ -96,6 +96,15 @@ void main() {
       expect(page.charIndex!.values, contains(0), reason: 'the first letter starts at the top');
     });
 
+    test("reads the gallery's filter values, and the library's age ratings (#326)", () async {
+      // RomM 5.5 reads them from /api/roms/filter-values, 5.4 from the page.
+      final page = await library().page(GalleryQuery(platformId: platform.id), limit: 1, withFilterValues: true);
+      expect(page.filters, isNotNull);
+      expect(page.filters!.platforms, contains(platform.id));
+      // Throws when RomM sends none: a list that can't be read never lets every game through.
+      expect(await player.romm.getLibraryAgeRatings(), isA<List<String>>());
+    });
+
     test('opens a game with its files', () async {
       final full = await player.romm.getGame(game.id);
       expect(full, isNotNull);
