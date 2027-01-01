@@ -112,6 +112,37 @@ void main() {
     expect(await old.timeFor('7'), isNull);
   });
 
+  group('paging (#325: RomM 5.5 refuses a limit above 1000)', () {
+    // 2 500 sessions of a minute each, as RomM 5.5 pages them: `limit` over
+    // 1000 is a 422; with `start_after`, `limit` is checked but ignored.
+    FakeDioAdapter romm55() => FakeDioAdapter((r) {
+      final q = r.queryParameters;
+      final limit = int.parse('${q['limit'] ?? 50}');
+      if (limit > 1000) return (status: 422, body: {'detail': 'limit'});
+      final offset = int.parse('${q['offset'] ?? 0}');
+      final all = [
+        for (var i = 0; i < 2500; i++)
+          {'rom_id': 7, 'duration_ms': 60000, 'start_time': '2026-10-24T12:00:00Z', 'end_time': '2026-10-24T12:01:00Z'},
+      ];
+      final end = q.containsKey('start_after') ? all.length : (offset + limit).clamp(0, all.length);
+      return (status: 200, body: all.sublist(offset.clamp(0, all.length), end));
+    });
+
+    test("a game's time counts every page", () async {
+      final a = romm55();
+      final t = await RommPlaySessions(fakeDio(a), Options.new).timeFor('7');
+      expect((t!.total, t.sessions), (const Duration(minutes: 2500), 2500));
+      expect(a.requests.every((r) => int.parse('${r.queryParameters['limit']}') <= 1000), isTrue);
+    });
+
+    test('sessions since a time: all of them, never a limit above 1000', () async {
+      final a = romm55();
+      final list = await RommPlaySessions(fakeDio(a), Options.new).sessionsSince(DateTime.utc(2026));
+      expect(list, hasLength(2500));
+      expect(a.requests.every((r) => int.parse('${r.queryParameters['limit']}') <= 1000), isTrue);
+    });
+  });
+
   test("sent with this PC's device id once it has one", () async {
     final a = FakeDioAdapter((r) => (status: 201, body: {'created_count': 1}));
     await RommPlaySessions(fakeDio(a), Options.new, deviceId: () => 'pc-1').record([s('7', 5)]);
