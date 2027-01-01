@@ -4,6 +4,7 @@ import 'package:archive/archive.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 
+import '../core/emulator/platform_slugs.dart';
 import '../core/romm/game_id_resolver.dart';
 import '../core/romm/romm_models.dart';
 import '../core/save/local_save_deletion.dart';
@@ -130,8 +131,8 @@ final sigilEmulators = <String, SigilEmulator>{
   // (sigil's rows are named so; a core with no row takes the libretro
   // default, `{stem}.srm`). Only the systems sigil collects and restores
   // for, and that were checked on real files (test/unit/sigil_retroarch_test):
-  // SNES, GBA, Genesis, NES, NDS and arcade are refused by sigil's sync and
-  // stay with RetroArchSaveStrategy.
+  // SNES, NES and arcade are refused by sigil's sync and stay with
+  // RetroArchSaveStrategy.
   'retroarch': SigilEmulator(
     id: 'retroarch',
     layout: '',
@@ -150,8 +151,40 @@ final sigilEmulators = <String, SigilEmulator>{
       'game-boy': 'gb',
       'gbc': 'gbc',
       'game-boy-color': 'gbc',
+      // sigil 2 (#330): the default row (`{stem}.srm`) for mGBA's and
+      // VBA-M's cores, its own rows for gpSP and VBA Next.
+      'gba': 'gba',
+      'game-boy-advance': 'gba',
+      'game-boy-micro': 'gba',
+      // sigil 2 (#330): cartridges take the default row (`{stem}.srm`) in
+      // genesis_plus_gx, picodrive and the others; Sega CD is a shared
+      // volume and isn't here yet.
+      'genesis': 'genesis',
+      'genesis-slash-megadrive': 'genesis',
+      'megadrive': 'genesis',
+      'md': 'genesis',
+      'sega32': '32x',
+      '32x': '32x',
+      'sms': 'sms',
+      'mastersystem': 'sms',
+      'gamegear': 'gamegear',
+      'gg': 'gamegear',
+      // sigil 2 (#330): the legacy melonDS core's `{stem}.sav`, DeSmuME's
+      // `.dsv`, melonDS DS through RetroArch's `{stem}.srm` (the default
+      // row). DSi platforms stay out: DSiWare keeps its title data
+      // beside the save (RetroArchSaveStrategy.dsiTitleData).
+      'nds': 'nds',
+      'nintendo-ds': 'nds',
+      'ds': 'nds',
     },
-    layoutFor: (game, base) => base is RetroArchSaveStrategy ? base.coreIdFor(game) : null,
+    layoutFor: (game, base) {
+      if (base is! RetroArchSaveStrategy) return null;
+      final core = base.coreIdFor(game);
+      // A DS core sigil has no row for (DeSmuME 2015) writes its own file:
+      // it stays with RetroArch's strategy.
+      if (_dsSlugs.contains(game.platformSlug?.toLowerCase()) && !_dsLayouts.contains(core)) return null;
+      return core;
+    },
     // sigil's docs: LRPS2's shared cards are in <system>\pcsx2\memcards;
     // with Shared Memory Cards off, a game's own card is in the save folder.
     saveRootFor: (layout, options) => layout == 'pcsx2' && options['pcsx2_shared_memory_cards'] != 'disabled'
@@ -163,13 +196,34 @@ final sigilEmulators = <String, SigilEmulator>{
       romPath: romPath,
     ),
   ),
+  // Standalone melonDS saves the raw `{stem}.sav` in <data>\portable\saves,
+  // as the legacy melonDS core does (sigil's `melonds` row).
+  'melonds': const SigilEmulator(
+    id: 'melonds',
+    layout: 'melonds',
+    saveRoot: 'portable/saves',
+    platforms: {'nds': 'nds', 'nintendo-ds': 'nds', 'ds': 'nds'},
+  ),
   'mgba': const SigilEmulator(
     id: 'mgba',
     layout: 'mgba_standalone',
     saveRoot: 'saves',
-    platforms: {'gb': 'gb', 'game-boy': 'gb', 'gbc': 'gbc', 'game-boy-color': 'gbc'},
+    platforms: {
+      'gb': 'gb',
+      'game-boy': 'gb',
+      'gbc': 'gbc',
+      'game-boy-color': 'gbc',
+      'gba': 'gba',
+      'game-boy-advance': 'gba',
+      'game-boy-micro': 'gba',
+    },
   ),
 };
+
+const _dsSlugs = {'nds', 'nintendo-ds', 'ds'};
+
+/// The DS cores sigil has a row for (melonDS DS takes the default row).
+const _dsLayouts = {'melonds', 'melondsds', 'desmume'};
 
 /// RetroArch's core options for a game, as RetroArch reads them: the
 /// global `retroarch-core-options.cfg` (in `config\` and beside
@@ -295,7 +349,14 @@ class SigilSaveStrategy extends SaveStrategy {
   /// The state of the last collect per game, committed in [afterUpload].
   final _pending = <String, Uint8List>{};
 
-  String? _sigilPlatform(Game game) => emulator.platforms[game.platformSlug?.toLowerCase()];
+  /// sigil's platform for [game]: its RomM slug, or the system a hardware
+  /// variant's slug stands for (`sega-nomad` is `genesis`).
+  String? _sigilPlatform(Game game) {
+    final slug = game.platformSlug?.toLowerCase();
+    // DSi (DSiWare's title data beside the save) isn't sigil's.
+    if (slug == null || slug.startsWith('nintendo-dsi')) return null;
+    return emulator.platforms[slug] ?? emulator.platforms[canonicalPlatformSlug(slug)];
+  }
 
   /// sigil's layout for [game]: the emulator's, or (RetroArch) its core's.
   String? _layout(Game game) {
@@ -390,7 +451,7 @@ class SigilSaveStrategy extends SaveStrategy {
   /// Platforms whose save is the game's own file, named after the ROM
   /// (Game Boy's `.sav`, RetroArch's `.srm`): what sigil reads for one is
   /// that game's alone.
-  static const _ownFilePlatforms = {'gb', 'gbc', 'n64'};
+  static const _ownFilePlatforms = {'gb', 'gbc', 'gba', 'n64', 'genesis', '32x', 'sms', 'gamegear', 'nds'};
 
   /// Gargosy (#94): the files sigil's collect reads for the game, inside
   /// the save root. A Game Boy or N64 save is those files; on a PS1 or PS2
@@ -563,7 +624,7 @@ class SigilSaveStrategy extends SaveStrategy {
     String romPath,
     String platform,
   ) async {
-    if (platform == 'gb' || platform == 'gbc' || platform == 'n64') {
+    if (_ownFilePlatforms.contains(platform)) {
       return (titleId: null, rawSerial: null, saveId: null, usage: null, gameIds: const <String>[]);
     }
     final disc = platform == 'ps2' || platform == 'psx';

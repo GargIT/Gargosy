@@ -26,6 +26,7 @@ const _platforms = {
   'dreamcast': 'dreamcast',
   'gb': 'gb',
   'gbc': 'gbc',
+  'gba': 'gba',
   'snes': 'snes',
   'n64': 'n64',
 };

@@ -228,13 +228,51 @@ void main() {
     expect(io.File(p.join(emulatorDir, 'saves', 'Tetris (World).sav')).readAsBytesSync(), List.filled(32768, 3));
   });
 
-  test("a platform sigil doesn't sync for this emulator (GBA in mGBA) stays with the old strategy", () async {
+  test("a platform sigil doesn't sync for this emulator (SNES in mGBA) stays with the old strategy", () async {
     final s = mgba();
-    await s.getSaveFiles(_game('gba'), r'D:\roms\gba\Game.gba');
-    await s.restoreSave(_game('gba'), r'D:\roms\gba\Game.gba', Uint8List(10), 'Game.sav');
-    expect(base.calls, ['getSaveFiles gba', 'restoreSave gba']);
-    expect(s.uploadSlotFor(_game('gba')), 'gargosy');
+    await s.getSaveFiles(_game('snes'), r'D:\roms\snes\Game.sfc');
+    await s.restoreSave(_game('snes'), r'D:\roms\snes\Game.sfc', Uint8List(10), 'Game.srm');
+    expect(base.calls, ['getSaveFiles snes', 'restoreSave snes']);
+    expect(s.uploadSlotFor(_game('snes')), 'gargosy');
   });
+
+  test(
+    "GBA in mGBA (#330): a .sav mGBA's own strategy uploaded comes back as mGBA's .sav, then goes up as sigil's unit",
+    () async {
+      final s = mgba();
+      final gba = _game('gba');
+      const gbaRom = r'D:\roms\gba\Tetris (World).gba';
+      final chip = Uint8List.fromList([for (var i = 0; i < 65536; i++) (i * 7) & 0xFF]);
+      expect(await s.restoreSave(gba, gbaRom, chip, 'Tetris (World).sav'), isTrue);
+      expect(io.File(p.join(emulatorDir, 'saves', 'Tetris (World).sav')).readAsBytesSync(), chip);
+      final up = await s.getSaveFiles(gba, gbaRom);
+      expect(up.map((f) => p.basename(f.path)), ['Tetris (World).srm']);
+      expect(up.single.readAsBytesSync(), chip);
+      expect(s.uploadSlotFor(gba), 'autosave');
+      expect(base.calls, isEmpty);
+    },
+  );
+
+  test(
+    "standalone melonDS (#330): a raw .sav uploaded before sigil comes back in portable\\saves and goes up raw",
+    () async {
+      final dir = p.join(tmp.path, 'melonds');
+      final s = SigilSaveStrategy.forEmulator(
+        'melonds',
+        base: base,
+        emulatorDir: () => dir,
+        states: states,
+        unitsDir: p.join(tmp.path, 'u'),
+      )!;
+      final ds = Game.fromJson({...gameJson(9, 'Mario', fsName: 'Mario.nds'), 'platform_slug': 'nds'});
+      const dsRom = r'D:\roms\nds\Mario.nds';
+      final save = Uint8List.fromList([for (var i = 0; i < 8192; i++) (i * 3) & 0xFF]);
+      expect(await s.restoreSave(ds, dsRom, save, 'Mario.sav'), isTrue);
+      expect(io.File(p.join(dir, 'portable', 'saves', 'Mario.sav')).readAsBytesSync(), save);
+      expect((await s.getSaveFiles(ds, dsRom)).single.readAsBytesSync(), save);
+      expect(base.calls, isEmpty);
+    },
+  );
 
   group("#94: deleting this PC's save", () {
     test("a Game Boy save is the game's own file: that file, and no other game's", () async {
@@ -387,9 +425,9 @@ void main() {
         throwsA(isA<SaveSyncNotPossibleException>().having((e) => e.message, 'message', contains('memory card'))),
       );
       await mgba()
-          .saveDeletionFor(_game('gba'), 'D:/roms/gba/Game.gba')
+          .saveDeletionFor(_game('snes'), 'D:/roms/snes/Game.sfc')
           .catchError((Object _) => const LocalSaveDeletion());
-      expect(base.calls, contains('getSaveFiles gba'));
+      expect(base.calls, contains('getSaveFiles snes'));
     });
   });
 
@@ -734,7 +772,7 @@ void main() {
     );
     expect(s, isNotNull);
     expect(
-      SigilSaveStrategy.forEmulator('melonds', base: base, emulatorDir: () => '', states: states, unitsDir: ''),
+      SigilSaveStrategy.forEmulator('cemu', base: base, emulatorDir: () => '', states: states, unitsDir: ''),
       isNull,
       reason: 'an emulator sigil does not sync here',
     );
