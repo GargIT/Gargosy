@@ -638,6 +638,7 @@ const fiText = <String, String>{
   'RomM id': 'RomM-tunnus',
   'RomM lets only its owner change this collection.': 'RomM sallii vain omistajan muuttaa tätä kokoelmaa.',
   'RomM refused': 'RomM kieltäytyi',
+  'RomM keeps it in the game\'s save history': 'RomM säilyttää sen pelin tallennushistoriassa',
   'RomM said no (error {0} for {1}).': 'RomM sanoi ei (virhe {0} kohteelle {1}).',
   'RomM save': 'RomM-tallennus',
   'RomM\'s games couldn\'t be read.': 'RomMin pelejä ei voitu lukea.',
@@ -941,6 +942,8 @@ const fiText = <String, String>{
   'it isn\'t known which emulator made this save': 'ei tiedetä, mikä emulaattori teki tämän tallennuksen',
   'it\'s deleted on this PC, but RomM can\'t be reached':
       'se on poistettu tältä tietokoneelta, mutta RomMiin ei saada yhteyttä',
+  'it\'s deleted on this PC, but RomM keeps it in the game\'s save history':
+      'se on poistettu tältä tietokoneelta, mutta RomM säilyttää sen pelin tallennushistoriassa',
   'it\'s this game\'s now, but RomM didn\'t take it yet; it goes up with the next upload': 'se kuuluu nyt tälle pelille, mutta RomM ei ole vielä ottanut sitä vastaan; se lähtee seuraavan lähetyksen mukana',
   'just started': 'juuri aloitettu',
   'last played first': 'viimeksi pelattu ensin',

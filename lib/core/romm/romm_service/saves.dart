@@ -124,6 +124,8 @@ mixin _RommSaves on _RommBase {
     }
   }
 
+  /// Whether RomM deleted them. Throws [HeldInSaveHistory] when one is kept
+  /// by a sync channel (RomM 5.5, #327), which deletes none.
   Future<bool> deleteSaves(List<int> saveIds) async {
     if (saveIds.isEmpty) return true;
     try {
@@ -133,6 +135,10 @@ mixin _RommSaves on _RommBase {
         options: _authOptions.copyWith(contentType: 'application/json'),
       );
       return response.statusCode != null && response.statusCode! >= 200 && response.statusCode! < 300;
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 409) throw HeldInSaveHistory._of(e);
+      debugPrint('[RomM] deleteSaves error: $e');
+      return false;
     } catch (e) {
       debugPrint('[RomM] deleteSaves error: $e');
       return false;
@@ -144,7 +150,10 @@ mixin _RommSaves on _RommBase {
       final saves = await getSavesList(gameId);
       // Gargosy's saves are the ones in its slot; their emulator tag names
       // the emulator that made them. Saves in Freegosy's slot are never pruned.
-      final ownSaves = saves.where((s) => (s['slot']?.toString() ?? '') == 'gargosy').toList();
+      // RomM 5.5 (#327) keeps a channel's history itself; those are never deleted here.
+      final ownSaves = saves
+          .where((s) => (s['slot']?.toString() ?? '') == 'gargosy' && s['channel_id'] == null)
+          .toList();
       if (ownSaves.length <= keepCount) return;
 
       final toDelete = ownSaves.sublist(keepCount);
@@ -215,4 +224,22 @@ mixin _RommSaves on _RommBase {
       return null;
     }
   }
+}
+
+/// RomM 5.5 (#327): the save or state is kept by a sync channel, one version
+/// of the game's save history, which RomM changes or drops only with a new
+/// snapshot. Nothing was deleted.
+class HeldInSaveHistory implements Exception {
+  HeldInSaveHistory._(this.detail);
+
+  factory HeldInSaveHistory._of(DioException e) {
+    final data = e.response?.data;
+    return HeldInSaveHistory._(data is Map && data['detail'] is String ? data['detail'] as String : '');
+  }
+
+  /// RomM's own words, for the log.
+  final String detail;
+
+  @override
+  String toString() => 'HeldInSaveHistory: $detail';
 }

@@ -636,6 +636,7 @@ const daText = <String, String>{
   'RomM id': 'RomM-id',
   'RomM lets only its owner change this collection.': 'RomM lader kun ejeren ændre denne samling.',
   'RomM refused': 'RomM afviste',
+  'RomM keeps it in the game\'s save history': 'RomM beholder den i spillets gemmehistorik',
   'RomM said no (error {0} for {1}).': 'RomM sagde nej (fejl {0} for {1}).',
   'RomM save': 'RomM-gemmefil',
   'RomM\'s games couldn\'t be read.': 'RomMs spil kunne ikke læses.',
@@ -941,6 +942,8 @@ const daText = <String, String>{
   'it isn\'t a {0} state': 'den er ikke en {0}-savestate',
   'it isn\'t known which emulator made this save': 'det vides ikke, hvilken emulator der lavede denne gemmefil',
   'it\'s deleted on this PC, but RomM can\'t be reached': 'den er slettet på denne pc, men RomM kan ikke nås',
+  'it\'s deleted on this PC, but RomM keeps it in the game\'s save history':
+      'den er slettet på denne pc, men RomM beholder den i spillets gemmehistorik',
   'it\'s this game\'s now, but RomM didn\'t take it yet; it goes up with the next upload':
       'den hører til dette spil nu, men RomM har ikke taget imod den endnu; den følger med næste upload',
   'just started': 'lige startet',

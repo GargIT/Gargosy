@@ -4,7 +4,8 @@ part of '../romm_service.dart';
 /// Save states (`/api/states`).
 mixin _RommStates on _RommBase implements RommStatesApi {
   /// Gargosy (#94): deletes the player's own states on RomM
-  /// (`POST /api/states/delete`). Whether RomM took it.
+  /// (`POST /api/states/delete`). Whether RomM took it; throws
+  /// [HeldInSaveHistory] when a sync channel keeps one (RomM 5.5, #327).
   Future<bool> deleteStates(List<int> stateIds) async {
     if (stateIds.isEmpty) return true;
     try {
@@ -14,6 +15,10 @@ mixin _RommStates on _RommBase implements RommStatesApi {
         options: _authOptions.copyWith(contentType: 'application/json'),
       );
       return response.statusCode != null && response.statusCode! >= 200 && response.statusCode! < 300;
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 409) throw HeldInSaveHistory._of(e);
+      debugPrint('[RomM] deleteStates error: $e');
+      return false;
     } catch (e) {
       debugPrint('[RomM] deleteStates error: $e');
       return false;

@@ -87,6 +87,91 @@ void main() {
     expect(await service.setSaveShared(7, true), isFalse);
   });
 
+  group('RomM 5.5 save channels (#327)', () {
+    const held = {'detail': 'x.srm belongs to a sync channel and can\'t be changed directly'};
+
+    test('a save a channel holds is shared through its channel', () async {
+      adapter
+        ..onPut('/api/saves/5/visibility', (server) => server.reply(409, held), data: {'is_public': true})
+        ..onGet('/api/saves/5', (server) => server.reply(200, {'id': 5, 'channel_id': 'c-1'}))
+        ..onPatch(
+          '/api/channels/c-1',
+          (server) => server.reply(200, {'id': 'c-1', 'is_public': true}),
+          data: {'is_public': true},
+        )
+        ..onPut('/api/states/6/visibility', (server) => server.reply(409, held), data: {'is_public': false})
+        ..onGet('/api/states/6', (server) => server.reply(200, {'id': 6, 'channel_id': null}));
+      expect(await service.setSaveShared(5, true), isTrue);
+      expect(await service.setStateShared(6, false), isFalse, reason: 'a 409 without a channel is a refusal');
+    });
+
+    test('deleting a held save or state throws HeldInSaveHistory; another failure is false', () async {
+      adapter
+        ..onPost(
+          '/api/saves/delete',
+          (server) => server.reply(409, held),
+          data: {
+            'saves': [5],
+          },
+        )
+        ..onPost(
+          '/api/states/delete',
+          (server) => server.reply(409, held),
+          data: {
+            'states': [6],
+          },
+        )
+        ..onPost(
+          '/api/saves/delete',
+          (server) => server.reply(500, {}),
+          data: {
+            'saves': [7],
+          },
+        );
+      await expectLater(service.deleteSaves([5]), throwsA(isA<HeldInSaveHistory>()));
+      await expectLater(service.deleteStates([6]), throwsA(isA<HeldInSaveHistory>()));
+      expect(await service.deleteSaves([7]), isFalse);
+    });
+
+    test("pruning leaves a channel's saves to RomM", () async {
+      final posted = <Object?>[];
+      final dio = Dio(BaseOptions(baseUrl: baseUrl))
+        ..interceptors.add(
+          InterceptorsWrapper(
+            onRequest: (o, h) {
+              if (o.method == 'POST') posted.add(o.data);
+              h.next(o);
+            },
+          ),
+        );
+      final mock = DioAdapter(dio: dio)
+        ..onGet(
+          '/api/saves',
+          (server) => server.reply(200, [
+            for (var i = 1; i <= 8; i++)
+              {
+                'id': i,
+                'file_name': 's$i.srm',
+                'slot': 'gargosy',
+                'channel_id': i > 2 ? 'c-1' : null,
+                'updated_at': '2026-09-0${i}T00:00:00Z',
+              },
+          ]),
+          queryParameters: {'rom_id': '9'},
+        );
+      expect(mock, isNotNull);
+      final romm = RommService(
+        RomMConfig(baseUrl: baseUrl, username: '', password: '', apiKey: 'key'),
+        dio: dio,
+        skipConnectivityCheck: true,
+      );
+      // Two saves outside a channel are fewer than five: nothing is deleted.
+      // Before #327 the channel's six were counted and their delete asked.
+      await romm.pruneOldSaves('9');
+      expect(posted, isEmpty);
+    });
+  });
+
   test('a state on RomM says whether it is shared', () {
     expect(RommState.fromJson({'id': 1, 'file_name': 'a', 'is_public': true}).isPublic, isTrue);
     expect(RommState.fromJson({'id': 1, 'file_name': 'a'}).isPublic, isFalse);

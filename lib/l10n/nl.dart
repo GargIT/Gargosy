@@ -635,6 +635,7 @@ const nlText = <String, String>{
   'RomM id': 'RomM-id',
   'RomM lets only its owner change this collection.': 'RomM laat alleen de eigenaar deze collectie wijzigen.',
   'RomM refused': 'RomM weigerde',
+  'RomM keeps it in the game\'s save history': 'RomM bewaart hem in de opslaggeschiedenis van het spel',
   'RomM said no (error {0} for {1}).': 'RomM zei nee (fout {0} voor {1}).',
   'RomM save': 'RomM-savebestand',
   'RomM\'s games couldn\'t be read.': 'De spellen van RomM konden niet worden gelezen.',
@@ -941,6 +942,8 @@ const nlText = <String, String>{
   'it isn\'t a {0} state': 'het is geen {0}-savestate',
   'it isn\'t known which emulator made this save': 'het is niet bekend welke emulator dit savebestand heeft gemaakt',
   'it\'s deleted on this PC, but RomM can\'t be reached': 'het is verwijderd op deze pc, maar RomM is niet bereikbaar',
+  'it\'s deleted on this PC, but RomM keeps it in the game\'s save history':
+      'hij is verwijderd op deze pc, maar RomM bewaart hem in de opslaggeschiedenis van het spel',
   'it\'s this game\'s now, but RomM didn\'t take it yet; it goes up with the next upload':
       'het is nu van dit spel, maar RomM heeft het nog niet aangenomen; het gaat mee met de volgende upload',
   'just started': 'net gestart',
