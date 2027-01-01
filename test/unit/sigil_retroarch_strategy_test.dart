@@ -64,7 +64,6 @@ void main() {
               identityHash: '',
               changed: false,
               state: null,
-              holding: null,
               unowned: [],
               restoreAgain: false,
             );

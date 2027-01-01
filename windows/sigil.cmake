@@ -8,14 +8,6 @@ set(SIGIL_BUILD_CLI OFF CACHE BOOL "" FORCE)
 set(SIGIL_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 add_subdirectory("${SIGIL_SOURCE_DIR}" "${SIGIL_BINARY_DIR}")
 
-# MSVC's optimizer turns sigil v1.0.0's sigil_ps2_verify into "not found"
-# (at /O1 and /O2, VS 2022 and VS 18): every PS2 memory card restore then
-# fails its own read-back with "I/O error". card_ps2.c is compiled
-# unoptimized until that's fixed upstream; check again when the submodule
-# moves (test/unit/sigil_ps2_card_restore_test.dart fails without this).
-# MSVC warns D9025 (/Od overrides /O2) for that one file.
-if(MSVC)
-  set_source_files_properties("${SIGIL_SOURCE_DIR}/src/card_ps2.c"
-    DIRECTORY "${SIGIL_SOURCE_DIR}"
-    PROPERTIES COMPILE_OPTIONS "/Od")
-endif()
+# sigil v1.0.0's card_ps2.c was built unoptimized: MSVC's optimizer broke its
+# PS2 card check. 2.3.0 builds optimized and passes
+# test/unit/sigil_ps2_card_restore_test.dart, so the workaround is gone (#330).

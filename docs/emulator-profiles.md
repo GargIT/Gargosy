@@ -45,7 +45,7 @@ These rows come from the emulators' documentation and from Freegosy, not from a 
 
 ## RetroArch saves through sigil (issue #7)
 
-Checked on 2026-10-12 against argosy-sigil v1.0.0 (`third_party/argosy-sigil`), built for the tests and called the way Gargosy calls it (`test/unit/sigil_retroarch_test.dart`, real save files, no emulator run). The layout is the game's core without `_libretro`.
+Checked on 2026-10-12 against argosy-sigil v1.0.0 and again on 2027-01-01 against v2.3.0 (#330) (`third_party/argosy-sigil`), built for the tests and called the way Gargosy calls it (`test/unit/sigil_retroarch_test.dart`, real save files, no emulator run). The layout is the game's core without `_libretro`. Units collected by v1.0.0 for every emulator and platform below (and the standalone ones: DuckStation, PCSX2, Dolphin GameCube, PPSSPP, mGBA) restore on v2.3.0 with the same saves (`test/unit/sigil1_units_test.dart`); Dreamcast isn't in that test (no VMU sample here).
 
 | System | Cores tried | Unit (what goes to RomM) | Restore writes | Result |
 |---|---|---|---|---|
@@ -54,7 +54,8 @@ Checked on 2026-10-12 against argosy-sigil v1.0.0 (`third_party/argosy-sigil`), 
 | N64 | `mupen64plus_next` | `<stem>.zip` with `eeprom`, `pak1`–`pak4`, `sram`, `flash` | `<stem>.srm`, byte for byte | pass |
 | PS1 | `pcsx_rearmed` | the game's card `<stem>.srm` | `<stem>.srm` | pass |
 | PS2 (LRPS2) | `pcsx2`, root `system\pcsx2\memcards` | an 8 MB card with only this game's saves | shared `Mcd001.ps2`: this game's saves replaced, the other games' left; `pcsx2_shared_memory_cards=disabled`: `<stem>.ps2` | pass, on cards made by Gargosy's card writer, **not yet on a card LRPS2 made** |
-| SNES, GBA, Genesis, NES, NDS, arcade | `snes9x`, `mgba`, `genesis_plus_gx`, `fceumm`, `melonds`, `fbneo` | — | — | sigil's sync refuses them (`unsupported format`): RetroArch's own strategy keeps them |
+| SNES, NES, arcade | `snes9x`, `fceumm`, `fbneo` | — | — | sigil's sync refuses them (`unsupported format`): RetroArch's own strategy keeps them |
+| GBA, Genesis, NDS (the legacy `melonds` core) | `mgba`, `genesis_plus_gx`, `melonds` | — | — | sigil 2 syncs them (round trip passes), but Gargosy doesn't send them to it yet: RetroArch's own strategy keeps them (#330 part 2) |
 | Saturn, Sega CD, Dreamcast | — | — | — | not checked (needs real volumes): RetroArch's own strategy keeps them for now |
 
 ## Save states (state-sync plan, #58–#66)

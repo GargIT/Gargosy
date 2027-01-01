@@ -27,7 +27,27 @@ class SigilSyncCall {
     this.overwriteLocal = false,
     this.repair = false,
     this.claimed = const [],
+    this.unitName,
   });
+
+  /// A copy with [unitName] set: the name RomM stored the unit under.
+  SigilSyncCall named(String? unitName) => SigilSyncCall(
+    layout: layout,
+    platform: platform,
+    contentPath: contentPath,
+    saveRoot: saveRoot,
+    gameIds: gameIds,
+    titleId: titleId,
+    rawSerial: rawSerial,
+    saveId: saveId,
+    usage: usage,
+    options: options,
+    state: state,
+    overwriteLocal: overwriteLocal,
+    repair: repair,
+    claimed: claimed,
+    unitName: unitName,
+  );
 
   /// sigil's layout id, e.g. `pcsx2_standalone`.
   final String layout;
@@ -67,6 +87,11 @@ class SigilSyncCall {
   /// Saturn, Sega CD, Dreamcast: unclaimed saves (as collect named them in
   /// [SigilCollected.unowned]) the player said are this game's (#56).
   final List<String> claimed;
+
+  /// Restore: the file name RomM stored the unit under. sigil 2 reads a
+  /// unit's kind from its bytes; the name places a save and picks an N64
+  /// save's byte order (`.sra`, `.fla`, `.srm` are the emulators' order).
+  final String? unitName;
 }
 
 /// What collect gathered.
@@ -78,7 +103,6 @@ class SigilCollected {
     required this.identityHash,
     required this.changed,
     required this.state,
-    required this.holding,
     required this.unowned,
     required this.restoreAgain,
     this.newestRead,
@@ -103,11 +127,11 @@ class SigilCollected {
   /// To store once the upload succeeded and pass back next time.
   final Uint8List? state;
 
-  /// Saturn, Sega CD, Dreamcast: the unclaimed saves on a shared volume, zipped.
-  final Uint8List? holding;
+  /// Saturn, Sega CD, Dreamcast: the names of the unclaimed saves on a
+  /// shared volume. They stay on it (sigil 2 keeps no holding zip).
   final List<String> unowned;
 
-  /// Unmanaged: the saves the last restore wrote were overwritten since.
+  /// The saves the last restore wrote were overwritten since.
   final bool restoreAgain;
 
   /// When the newest file sigil read was written: the save's own time
@@ -267,7 +291,7 @@ Object runSigilSync(String lib, SigilSyncCall call, Uint8List? unit) {
       if (call.titleId != null) {
         result = arena.allocate<Uint8>(_resultRoom).cast<SigilResult>();
         final r = result.ref
-          ..structVersion = sigilResultV4
+          ..structVersion = sigilResultV7
           ..platform = fromSlug(s(call.platform))
           ..usage = call.usage ?? 0
           ..source = sigilSourceBinary;
@@ -289,12 +313,11 @@ Object runSigilSync(String lib, SigilSyncCall call, Uint8List? unit) {
 
       final req = arena<SigilSyncRequest>();
       req.ref
-        ..structVersion = sigilSyncRequestV1
+        ..structVersion = sigilSyncRequestV5
         ..gameIds = strings(call.gameIds)
         ..gameIdCount = call.gameIds.length
         ..claimed = strings(call.claimed)
         ..claimedCount = call.claimed.length
-        ..mode = sigilSyncUnmanaged
         ..overwriteLocal = call.overwriteLocal ? 1 : 0
         ..write = write.nativeFunction
         ..remove = remove.nativeFunction
@@ -311,6 +334,7 @@ Object runSigilSync(String lib, SigilSyncCall call, Uint8List? unit) {
         ..listingCount = listing.length
         ..open = open.nativeFunction
         ..rootPath = s(root);
+      if (unit != null && call.unitName != null && call.unitName!.isNotEmpty) req.ref.unitName = s(call.unitName!);
       final state = call.state;
       if (state != null && state.isNotEmpty) {
         final buf = arena<Uint8>(state.length)..asTypedList(state.length).setAll(0, state);
@@ -339,7 +363,7 @@ Object runSigilSync(String lib, SigilSyncCall call, Uint8List? unit) {
         }
         if (res == nullptr) throw const SigilSyncError(sigilErrInvalidArg, 'sigil returned no result');
         final r = res.ref;
-        if (r.structVersion != sigilSyncResultV1) {
+        if (r.structVersion != sigilSyncResultV4) {
           throw SigilSyncError(sigilErrInvalidArg, 'sigil_sync_result is version ${r.structVersion}');
         }
         Uint8List? bytes(Pointer<Uint8> ptr, int len) =>
@@ -354,7 +378,6 @@ Object runSigilSync(String lib, SigilSyncCall call, Uint8List? unit) {
           identityHash: sigilText(r.identityHash, 33),
           changed: r.changed != 0,
           state: bytes(r.state, r.stateLen),
-          holding: bytes(r.holding, r.holdingLen),
           unowned: [
             for (var k = 0; k < r.unownedCount; k++) _cString(r.unowned + k * sigilCardNameMax, sigilCardNameMax),
           ],

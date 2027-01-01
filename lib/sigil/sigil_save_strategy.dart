@@ -485,7 +485,7 @@ class SigilSaveStrategy extends SaveStrategy {
         destPath,
         state: states.read(emulator.id, game.id),
         overwriteLocal: SaveStrategy.isChosenRestore,
-      );
+      ).then((c) => c.named(filename));
       emulator.beforeRestore?.call(call.saveRoot, call.options);
       final restored = await _restore(call, data);
       if (restored.state != null) states.write(emulator.id, game.id, restored.state!);

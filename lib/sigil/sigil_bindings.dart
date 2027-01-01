@@ -1,5 +1,5 @@
 // Hand-written bindings for the parts of argosy-sigil's C API (include/sigil.h,
-// v1.0.0) that Gargosy calls. Struct layouts are pinned against MSVC's (x64) in
+// v2.3.0) that Gargosy calls. Struct layouts are pinned against MSVC's (x64) in
 // test/unit/sigil_bindings_test.dart: a field typed wrong fails there, not in
 // memory. Only lib/sigil/ uses these.
 import 'dart:convert';
@@ -8,6 +8,7 @@ import 'dart:ffi';
 import 'package:ffi/ffi.dart';
 
 const sigilResultV4 = 4;
+const sigilResultV7 = 7;
 
 const sigilOk = 0;
 const sigilErrInvalidArg = -1;
@@ -90,6 +91,36 @@ final class SigilResult extends Struct {
   @Array(33)
   external Array<Uint8> n64Md5N64;
 
+  // V5
+  @Array(65)
+  external Array<Uint8> n64Sha256;
+
+  @Array(24)
+  external Array<Uint8> n64Gopher64Name;
+
+  @Array(33)
+  external Array<Uint8> xboxSignatureKey;
+
+  // V6
+  @Array(129)
+  external Array<Uint8> headerTitle;
+
+  // V7
+  @Uint32()
+  external int genesisRamType;
+
+  @Uint32()
+  external int genesisRamStart;
+
+  @Uint32()
+  external int genesisRamEnd;
+
+  @Uint32()
+  external int discNumber;
+
+  @Uint32()
+  external int discCount;
+
   String get titleIdText => sigilText(titleId, 32);
   String get rawSerialText => sigilText(rawSerial, 32);
   String get saveIdText => sigilText(saveId, 32);
@@ -145,10 +176,10 @@ typedef SigilIoClose = void Function(Pointer<Void> io);
 // ---- Sync (sigil.h "Save units" and "Sync"), stage 2 ----
 
 const sigilSaveRequestV1 = 1;
-const sigilSyncRequestV1 = 1;
-const sigilSyncResultV1 = 1;
-const sigilSyncUnmanaged = 1;
+const sigilSyncRequestV5 = 5;
+const sigilSyncResultV4 = 4;
 const sigilCardNameMax = 64;
+const sigilCardOwnerMax = 16;
 
 /// `sigil_save_option`: a core option or setting that changes file names.
 final class SigilSaveOption extends Struct {
@@ -176,6 +207,7 @@ final class SigilSaveRequest extends Struct {
   external Pointer<Void> openCtx;
   external Pointer<Utf8> rootPath;
   external Pointer<Utf8> profile;
+  external Pointer<Utf8> n64Goodname;
 }
 
 /// `sigil_sync_request`.
@@ -186,8 +218,6 @@ final class SigilSyncRequest extends Struct {
   external Pointer<Pointer<Utf8>> gameIds;
   @Size()
   external int gameIdCount;
-  @Int32()
-  external int mode;
   external Pointer<Uint8> state;
   @Size()
   external int stateLen;
@@ -199,24 +229,28 @@ final class SigilSyncRequest extends Struct {
   @Size()
   external int claimedCount;
   external Pointer<NativeFunction<SigilSaveRemoveFn>> remove;
+
+  /// `const sigil_sync_companion *`: Gargosy passes none.
   external Pointer<Void> companions;
   @Size()
   external int companionCount;
   @Int32()
   external int repair;
+
+  /// Optional callbacks and the unit's stored name; Gargosy passes none.
+  external Pointer<Void> writeAt;
+  external Pointer<Void> writeFrom;
+  external Pointer<Utf8> unitName;
+  external Pointer<Void> rename;
+  external Pointer<Void> makeDir;
 }
 
-/// `sigil_sync_companion_result`.
-final class SigilSyncCompanionResult extends Struct {
-  external Pointer<Uint8> data;
+/// `sigil_sync_other_id`: an id on the game's own card and how many saves carry it.
+final class SigilSyncOtherId extends Struct {
+  @Array(16)
+  external Array<Uint8> id;
   @Size()
-  external int len;
-  @Array(33)
-  external Array<Uint8> contentHash;
-  @Array(33)
-  external Array<Uint8> identityHash;
-  @Int32()
-  external int changed;
+  external int saves;
 }
 
 /// `sigil_sync_result`.
@@ -241,9 +275,6 @@ final class SigilSyncResult extends Struct {
   external Pointer<Uint8> state;
   @Size()
   external int stateLen;
-  external Pointer<Uint8> holding;
-  @Size()
-  external int holdingLen;
 
   /// `char (*)[64]`: [unownedCount] names, 64 bytes each.
   external Pointer<Uint8> unowned;
@@ -251,9 +282,6 @@ final class SigilSyncResult extends Struct {
   external int unownedCount;
   @Int32()
   external int restoreAgain;
-  external Pointer<SigilSyncCompanionResult> companions;
-  @Size()
-  external int companionCount;
   @Array(512)
   external Array<Uint8> problem;
   @Uint32()
@@ -270,6 +298,13 @@ final class SigilSyncResult extends Struct {
   external int hardcoreMarker;
   @Size()
   external int unownedChanged;
+  @Array(64)
+  external Array<Uint8> makerProfile;
+  @Uint64()
+  external int unitSize;
+  external Pointer<SigilSyncOtherId> otherIds;
+  @Size()
+  external int otherIdCount;
 }
 
 /// `sigil_io *(*)(void *ctx, const char *relative_path)`.

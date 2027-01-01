@@ -12,7 +12,7 @@ void main() {
   setUp(() => tmp = io.Directory.systemTemp.createTempSync('gargosy-sigil-'));
   tearDown(() => tmp.deleteSync(recursive: true));
 
-  test('sigil reports its version', () async => expect(await SigilEngine.version(), '1.0.0'));
+  test('sigil reports its version', () async => expect(await SigilEngine.version(), '2.3.0'));
 
   test('a PS2 DVD CHD gives its serial, read from the disc', () async {
     final id = await SigilEngine.identify(fixture('ps2_dvd_default.chd'), platform: 'ps2');
