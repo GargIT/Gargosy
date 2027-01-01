@@ -120,7 +120,7 @@ when a token exists.
 | A | Open, activate | Hold A: delete or forget (saves, recent searches, games); manual: zoom in (after 3×, the whole page) |
 | B | Back | In a filled text box: clears it first |
 | X | Options for the focused item | Gallery: the A–Z rail; profile picker: profile options; manual: the whole page |
-| Y | Favourite the focused game | Home: another random pick; game page: resume the newest state; Saves tab: share |
+| Y | Favourite the focused game | Home: another random pick; game page: resume the newest state; Saves tab: share; save history: pin |
 | LB / RB | Previous / next tab | Manual: previous / next page |
 | Start | The user menu | |
 | Hold the quit buttons (Select + LB + RB by default) | Quits the running game | Set in Settings → Controller |
@@ -161,6 +161,7 @@ when a token exists.
 | Overview tab | Description and genres; facts (Last played, Players, Age rating); How long to beat; screenshots; similar games in your library | #179 |
 | Achievements tab | Summary; filters by type and earned / locked; badges in 1–4 columns (380 px each) | #174 |
 | Play screen | Cover + Play / Resume + what A does; Saves \| States; Plays in (emulator, core, full screen, game settings) | #234 |
+| Save history | From the Saves tab (RomM 5.5): heading and the game; the player's channels (label, versions, newest, from which device; A versions, X delete history). A channel's versions, newest first (newest and pinned tags; A put on this PC or pin, Y pin); Older versions | #341 |
 | Platform page | Header (logo, facts, Random); tabs Library, Firmware, BIOS, Emulator | #95 |
 | Gallery | Filter bar (search, Filters, On this PC, Sort); grid; A–Z rail when sorted by name. Filters ends with Clear, Save as smart collection…, Apply | #95, #188 |
 | Collections | Heading, filter bar, Kind and Whose; the players' collections; RomM's virtual ones by type | #121 |

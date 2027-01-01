@@ -17,6 +17,7 @@ import 'romm_admin.dart';
 import 'romm_library_api.dart' show olderRomm;
 import 'romm_models.dart';
 import 'romm_state.dart';
+import 'save_history.dart';
 import 'sync_negotiate.dart';
 
 part 'romm_service/library.dart';
@@ -30,6 +31,7 @@ part 'romm_service/screenshots.dart';
 part 'romm_service/installs.dart';
 part 'romm_service/negotiate.dart';
 part 'romm_service/admin.dart';
+part 'romm_service/history.dart';
 
 /// Gargosy: what deleting a game on RomM came to. [notAllowed]: RomM
 /// refused (the user may not delete, or the profile's sign-in predates Gargosy
@@ -60,7 +62,8 @@ class RommService extends _RommBase
         _RommScreenshots,
         _RommInstalls,
         _RommNegotiate,
-        _RommAdmin
+        _RommAdmin,
+        _RommHistory
     implements RommStatesApi {
   @override
   RomMConfig _config;

@@ -1,10 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/romm/romm_models.dart';
+import '../core/romm/save_history.dart';
 import '../core/save/catalog/save_entry.dart';
 import '../core/save/catalog/save_maker.dart';
 import '../core/save/resume_service.dart';
 import '../core/save/save_sync_service.dart';
+import '../providers/engine_providers.dart';
 import '../providers/library_providers.dart';
 import '../providers/romm_providers.dart';
 import 'play_controller.dart';
@@ -43,6 +45,7 @@ class SaveActions {
       _ref.invalidate(continueElsewhereProvider(game.id));
       _ref.invalidate(romStatesProvider(game.id));
       _ref.invalidate(unclaimedSavesProvider(key));
+      _ref.invalidate(saveHistoryProvider(game.id));
     }
   }
 
@@ -90,6 +93,44 @@ class SaveActions {
       _ref.invalidate(romSavesProvider(game.id));
       _ref.invalidate(continueElsewhereProvider(game.id));
       _ref.invalidate(romStatesProvider(game.id));
+      _ref.invalidate(saveHistoryProvider(game.id));
+    }
+  }
+
+  /// #341: version [v] of the game's save history put on this PC for
+  /// [target], as a RomM save is (this PC's save backed up first); then RomM
+  /// is told this device holds it. A failed hold is only logged: the save
+  /// is in place either way.
+  Future<String?> restoreVersion(Game game, RommSnapshot v, SaveMaker target) =>
+      _run(game, tr('put the save on this PC'), (e) async {
+        final item = v.asSaveItem();
+        if (item == null) throw StateError(tr('this version has no save, only states'));
+        await e.restore(game, SaveEntry.fromRomm(item, emulatorIds: kKnownEmulatorIds), target);
+        await _ref.read(rommServiceProvider)?.holdSnapshot(v.id, deviceId: _ref.read(profilePrefsProvider)?.deviceId);
+      });
+
+  /// #341: version [snapshotId] pinned (it outlives RomM's retention) or
+  /// unpinned. Only RomM changes. Why it couldn't, or null.
+  Future<String?> pinVersion(int snapshotId, bool pinned) async {
+    final romm = _ref.read(rommServiceProvider);
+    if (romm == null || romm.isOffline.value) return tr('RomM can\'t be reached.');
+    return await romm.setSnapshotPinned(snapshotId, pinned) ? null : tr('RomM didn\'t take it.');
+  }
+
+  /// #341: the player's save history [channel] of [game] deleted on RomM,
+  /// which keeps its newest and pinned versions as backups. Why it
+  /// couldn't, or null.
+  Future<String?> deleteHistory(Game game, RommChannel channel) async {
+    final romm = _ref.read(rommServiceProvider);
+    if (romm == null || romm.isOffline.value) return tr('RomM can\'t be reached.');
+    if (!channel.isOwn) return tr('another player\'s save history isn\'t yours to delete');
+    try {
+      return await romm.deleteChannel(channel.id) ? null : tr('RomM didn\'t take it.');
+    } finally {
+      final key = PlayMenuKey(game);
+      _ref.invalidate(playMenuProvider(key));
+      _ref.invalidate(romSavesProvider(game.id));
+      _ref.invalidate(saveHistoryProvider(game.id));
     }
   }
 

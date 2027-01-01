@@ -16,6 +16,7 @@ import '../core/romm/romm_admin.dart';
 import '../core/romm/romm_library_api.dart';
 import '../core/romm/romm_models.dart';
 import '../core/romm/romm_state.dart';
+import '../core/romm/save_history.dart';
 import '../profiles/profile_providers.dart';
 import 'romm_providers.dart';
 import '../l10n/tr.dart';
@@ -201,6 +202,14 @@ final romSavesProvider = FutureProvider.family<List<Map<String, dynamic>>, Strin
   final list = await romm.getSavesListOrNull(id);
   if (list == null) throw StateError(tr('RomM did not answer'));
   return list;
+});
+
+/// #341: the game's save history on RomM 5.5 (its channels, and which saves
+/// a snapshot holds); null before 5.5, offline, or when it can't be read.
+final saveHistoryProvider = FutureProvider.autoDispose.family<SaveHistory?, String>((ref, id) async {
+  final romm = ref.watch(rommServiceProvider);
+  if (romm == null || ref.watch(rommOfflineProvider)) return null;
+  return romm.saveHistoryOrNull(id);
 });
 
 /// #229: the game's newest save from another PC that this one isn't current

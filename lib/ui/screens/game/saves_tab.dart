@@ -12,6 +12,7 @@ import '../../../library/upload_queue.dart';
 import '../../../play/play_controller.dart';
 import '../../../play/play_menu.dart';
 import '../../../play/save_actions.dart';
+import '../../../providers/library_providers.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/controller_dialogs.dart';
 import '../../widgets/error_retry.dart';
@@ -21,6 +22,7 @@ import '../../widgets/save_list/save_list.dart';
 import '../../widgets/save_list/state_list.dart';
 import '../../widgets/toast.dart';
 import '../../../l10n/tr.dart';
+import 'save_history_screen.dart';
 
 /// The game page's Saves tab (spec Part 3): every save of the game, to
 /// manage — put one on this PC (X), delete one (hold A), upload, back up.
@@ -129,6 +131,19 @@ class _SavesTabState extends ConsumerState<SavesTab> {
   Future<void> _delete(SaveEntry save) async {
     if (save.source == SaveSource.local) return _deleteLocal(save);
     final romm = save.source == SaveSource.romm;
+    // #341: RomM 5.5 keeps a version of the save history; it refuses to
+    // delete one on its own, so nothing is asked of it.
+    final held = ref.read(saveHistoryProvider(_game.id)).value?.heldSaveIds ?? const <int>{};
+    if (romm && held.contains(save.rommSave?['id'])) {
+      showToast(
+        context,
+        tr(
+          'RomM keeps this save in the game\'s save history, so it can\'t be deleted on its own. Save history deletes the whole history.',
+        ),
+        error: true,
+      );
+      return;
+    }
     final ok = await showConfirm(
       context,
       title: romm ? tr('Delete this save from RomM?') : tr('Delete this backup?'),
@@ -263,6 +278,7 @@ class _SavesTabState extends ConsumerState<SavesTab> {
     final states = statesAsync.value ?? const <ResumeEntry>[];
     final waiting = ref.watch(uploadsWaitingProvider(_game.id));
     final unclaimed = ref.watch(unclaimedSavesProvider(_key)).value ?? const <String>[];
+    final history = ref.watch(saveHistoryProvider(_game.id)).value;
     return menuAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (e, _) => ErrorRetry(message: describeLoadError(e), onRetry: () => ref.invalidate(playMenuProvider(_key))),
@@ -326,6 +342,8 @@ class _SavesTabState extends ConsumerState<SavesTab> {
                       Icons.upload,
                       who == null ? null : () async => _say(await actions.upload(_game, who), tr('Uploaded to RomM.')),
                     ),
+                    if (history != null && history.own.isNotEmpty)
+                      _button(tr('Save history'), Icons.history, () => SaveHistoryScreen.open(context, _game)),
                     _button(
                       tr('Back up now'),
                       Icons.add,
@@ -356,6 +374,7 @@ class _SavesTabState extends ConsumerState<SavesTab> {
                       onRestore: (s) => _restore(menu, view, s),
                       onDelete: _delete,
                       onShare: (s) => _share(saveId: s.rommSave?['id'] as int?, shared: !s.shared),
+                      heldSaveIds: history?.heldSaveIds ?? const {},
                       footer: const SizedBox(height: GSpace.s14),
                     ),
             ),
