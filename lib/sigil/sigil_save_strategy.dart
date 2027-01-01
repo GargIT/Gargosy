@@ -11,6 +11,7 @@ import '../core/save/local_save_deletion.dart';
 import '../core/save/save_state_info.dart';
 import '../core/save/save_strategy.dart';
 import '../core/save/state_sync_capable.dart';
+import '../core/save/strategies/azahar_save_strategy.dart';
 import '../core/save/strategies/retroarch_save_strategy.dart';
 import '../core/storage/ini_file.dart';
 import '../l10n/tr.dart';
@@ -18,6 +19,7 @@ import '../emulators/pcsx2_folder_card.dart';
 import 'rom_game_ids.dart';
 import 'sigil_save_deletion.dart';
 import 'sigil_engine.dart';
+import 'old_units.dart';
 import 'sigil_state_store.dart';
 import 'sigil_sync.dart';
 
@@ -30,6 +32,7 @@ class SigilEmulator {
     required this.platforms,
     this.options = _none,
     this.beforeRestore,
+    this.fromOldUnit,
     this.layoutFor,
     this.saveRootFor,
     this.optionsFor,
@@ -66,6 +69,10 @@ class SigilEmulator {
 
   /// Readies the save root for a restore (PCSX2: the card it writes to).
   final void Function(String saveRoot, Map<String, String> options)? beforeRestore;
+
+  /// A save this emulator's own strategy uploaded before sigil, in a shape
+  /// sigil doesn't read, as one it does (`old_units.dart`).
+  final Uint8List Function(Uint8List data)? fromOldUnit;
 
   static Map<String, String> _none(String _) => const {};
 }
@@ -107,6 +114,15 @@ final sigilEmulators = <String, SigilEmulator>{
     saveRoot: '.',
     platforms: const {'psx': 'psx', 'ps': 'psx', 'ps1': 'psx', 'playstation': 'psx'},
     options: (dir) => _ini(p.join(dir, 'settings.ini'), 'MemoryCards', const ['Card1Type', 'Card2Type']),
+  ),
+  // sigil 2 (#330): Azahar keeps no profiles; the title's data\ and extdata\
+  // under sdmc\Nintendo 3DS\<id0>\<id1>\ in the profile's user folder.
+  'azahar': const SigilEmulator(
+    id: 'azahar',
+    layout: 'azahar',
+    saveRoot: '.',
+    platforms: {'3ds': '3ds', 'n3ds': '3ds', 'nintendo-3ds': '3ds', 'new-nintendo-3ds': '3ds'},
+    fromOldUnit: azaharOldUnit,
   ),
   'dolphin': SigilEmulator(
     id: 'dolphin',
@@ -583,7 +599,7 @@ class SigilSaveStrategy extends SaveStrategy {
         overwriteLocal: SaveStrategy.isChosenRestore,
       ).then((c) => c.named(filename));
       emulator.beforeRestore?.call(call.saveRoot, call.options);
-      final restored = await _restore(call, data);
+      final restored = await _restore(call, emulator.fromOldUnit?.call(data) ?? data);
       if (restored.state != null) states.write(emulator.id, game.id, restored.state!);
       return true;
     } on SigilSyncError catch (e) {
@@ -685,6 +701,14 @@ class SigilSaveStrategy extends SaveStrategy {
     }
     int? usage = game.saveTargetLayout?.index;
     String? rawSerial = platform == 'gamecube' ? saveId : null;
+    if (platform == '3ds') {
+      // The save folder is the title's `<high>/<low>`: RomM's save_target,
+      // else its title id, else the ROM's.
+      final path = AzaharSaveStrategy.rommTitlePath(game.saveTarget) ?? AzaharSaveStrategy.rommTitlePath(game.titleId);
+      saveId = path;
+      titleId = path?.replaceAll('/', '').toUpperCase();
+      usage ??= 4; // folder-split
+    }
     if (platform == 'psp' && titleId != null) {
       saveId ??= titleId;
       usage ??= 1; // PSP saves: SAVEDATA/<id>* folders

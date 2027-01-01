@@ -15,6 +15,7 @@ import 'package:gargosy/core/save/strategies/mgba_save_strategy.dart';
 import 'package:gargosy/core/save/strategies/ppsspp_save_strategy.dart';
 import 'package:gargosy/core/storage/directory_service.dart';
 import 'package:gargosy/emulators/pcsx2_folder_card.dart';
+import 'package:gargosy/sigil/old_units.dart';
 import 'package:gargosy/sigil/sigil_engine.dart';
 import 'package:gargosy/sigil/sigil_save_strategy.dart';
 import 'package:gargosy/sigil/sigil_state_store.dart';
@@ -665,6 +666,59 @@ void main() {
       unitsDir: p.join(tmp.path, 'u'),
     )!;
     expect(await s.getSaveFiles(zelda, r'D:\roms\ngc\Zelda (USA).rvz'), hasLength(1));
+  });
+
+  group('3DS in Azahar (#330)', () {
+    late String dir;
+    late SigilSaveStrategy s;
+    const zeros = '00000000000000000000000000000000';
+    setUp(() {
+      dir = p.join(tmp.path, 'azahar');
+      s = SigilSaveStrategy.forEmulator(
+        'azahar',
+        base: null,
+        emulatorDir: () => dir,
+        states: states,
+        unitsDir: p.join(tmp.path, 'u'),
+      )!;
+    });
+    Game kart(Map<String, Object?> ids) =>
+        Game.fromJson({...gameJson(15, 'Kart 7', fsName: 'Kart 7.3ds'), 'platform_slug': '3ds', ...ids});
+    const rom = r'D:\roms\3ds\Kart 7.3ds';
+    final save = Uint8List.fromList([for (var i = 0; i < 4096; i++) (i * 11) & 0xFF]);
+    String data() => p.join(dir, 'sdmc', 'Nintendo 3DS', zeros, zeros, 'title', '00040000', '00030800', 'data');
+    Uint8List oldZip() {
+      // What Azahar's strategy uploaded: data\00000001 zipped with its name.
+      final a = Archive()..addFile(ArchiveFile('00000001/system.dat', save.length, save));
+      return Uint8List.fromList(ZipEncoder().encodeBytes(a));
+    }
+
+    test("the folder Azahar's strategy uploaded comes back under the title's data and goes up again", () async {
+      final g = kart({'title_id': '0004000000030800'});
+      expect(await s.restoreSave(g, rom, oldZip(), 'Kart 7.zip'), isTrue);
+      expect(io.File(p.join(data(), '00000001', 'system.dat')).readAsBytesSync(), save);
+      expect(await s.getSaveFiles(g, rom), hasLength(1));
+      expect(s.uploadSlotFor(g), 'autosave');
+    });
+
+    test("RomM's save_target places it, an update's id counting as the game's", () async {
+      final g = kart({'save_target': '0004000e/00030800'});
+      expect(await s.restoreSave(g, rom, oldZip(), 'Kart 7.zip'), isTrue);
+      expect(io.File(p.join(data(), '00000001', 'system.dat')).existsSync(), isTrue);
+    });
+
+    test("deleting this PC's save takes the title's save folder, nothing else", () async {
+      final g = kart({'title_id': '0004000000030800'});
+      await s.restoreSave(g, rom, oldZip(), 'Kart 7.zip');
+      final plan = await s.saveDeletionFor(g, rom);
+      expect(plan.folders.map((f) => f.path), [p.join(data(), '00000001')]);
+    });
+
+    test("sigil's own unit is left as it is", () {
+      final a = Archive()..addFile(ArchiveFile('00040000/00030800/data/00000001/system.dat', save.length, save));
+      final unit = Uint8List.fromList(ZipEncoder().encodeBytes(a));
+      expect(azaharOldUnit(unit), same(unit));
+    });
   });
 
   group('Wii in Dolphin (#330)', () {

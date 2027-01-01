@@ -22,7 +22,7 @@ What changed in each release of Gargosy. The format follows
   Color go through argosy-sigil 2.3 instead of 1.0, as RomM 5.6 will expect.
   Saves already on RomM still come back as they are (#330).
 - Saves of GBA (RetroArch and mGBA), Mega Drive, 32X, Master System, Game
-  Gear, DS (RetroArch and melonDS), Saturn, Sega CD and Wii go through sigil too,
+  Gear, DS (RetroArch and melonDS), Saturn, Sega CD, Wii and 3DS go through sigil too,
   in the same form as RomM and Argosy. Saves already on RomM still come back
   (#330).
 
