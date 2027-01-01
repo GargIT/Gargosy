@@ -717,7 +717,10 @@ void main() {
     test("sigil's own unit is left as it is", () {
       final a = Archive()..addFile(ArchiveFile('00040000/00030800/data/00000001/system.dat', save.length, save));
       final unit = Uint8List.fromList(ZipEncoder().encodeBytes(a));
-      expect(azaharOldUnit(unit), same(unit));
+      expect(
+        azaharOldUnit(unit, const SigilSyncCall(layout: 'azahar', platform: '3ds', contentPath: '', saveRoot: '')),
+        same(unit),
+      );
     });
   });
 
@@ -889,7 +892,7 @@ void main() {
     );
     expect(s, isNotNull);
     expect(
-      SigilSaveStrategy.forEmulator('cemu', base: base, emulatorDir: () => '', states: states, unitsDir: ''),
+      SigilSaveStrategy.forEmulator('ares', base: base, emulatorDir: () => '', states: states, unitsDir: ''),
       isNull,
       reason: 'an emulator sigil does not sync here',
     );

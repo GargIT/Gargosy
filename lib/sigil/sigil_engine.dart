@@ -74,6 +74,13 @@ abstract final class SigilEngine {
     return Isolate.run(() => runSigilSync(lib, call, unit) as SigilRestored);
   }
 
+  /// The users [call]'s emulator lists (layouts with profiles), for the
+  /// player to say which is theirs.
+  static Future<List<SigilProfile>> profiles(SigilSyncCall call) {
+    final lib = SigilLibrary.resolvedPath;
+    return Isolate.run(() => runSigilProfiles(lib, call));
+  }
+
   /// The game id in the ROM at [path]; [platform] is RomM's slug (mapped to
   /// sigil's; unknown → sigil guesses from the extension). Null when sigil
   /// reads nothing there: not a game it knows, no id, not a file.

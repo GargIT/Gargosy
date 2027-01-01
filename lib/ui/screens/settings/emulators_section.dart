@@ -10,6 +10,7 @@ import '../../../providers/engine_providers.dart';
 import '../../../providers/library_providers.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/controller_dialogs.dart';
+import 'emulator_users_card.dart';
 import 'settings_rows.dart';
 import '../../../l10n/tr.dart';
 
@@ -110,6 +111,7 @@ class _EmulatorsSectionState extends ConsumerState<EmulatorsSection> {
               ),
           ],
         ),
+        const EmulatorUsersCard(),
         SettingsCard(
           title: tr('Save states on RomM'),
           icon: Icons.cloud_upload,

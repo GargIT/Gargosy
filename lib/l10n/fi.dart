@@ -1192,4 +1192,15 @@ const fiText = <String, String>{
   "winget keeps this Gargosy folder in its own package folder. Uninstalling with --purge, or from Windows' Installed apps, can delete your ROMs, emulators and saves with it. Back up the userdata folder first.": "winget pitää tämän Gargosy-kansion omassa pakettikansiossaan. Jos poistat asennuksen valinnalla --purge tai Windowsin Asennetuista sovelluksista, ROMisi, emulaattorisi ja tallennuksesi voivat poistua sen mukana. Varmuuskopioi userdata-kansio ensin.",
   "it's in backup RAM other games may share, and Gargosy can't take one game's save out of it yet": "se on varmuus-RAM:issa, jota muut pelit voivat jakaa, eikä Gargosy osaa vielä ottaa yhden pelin tallennusta siitä pois",
   "Another game changed the backup RAM this save goes in since it last synced{0}. Play that game once so its save goes to RomM, then try again.": "Toinen peli on muuttanut varmuus-RAM:ia, johon tämä tallennus kuuluu, viimeisimmän synkronoinnin jälkeen{0}. Pelaa sitä peliä kerran, jotta sen tallennus menee RomMiin, ja yritä sitten uudelleen.",
+  "it's on the Xbox's hard disk image, and Gargosy can't take one game's save off it yet":
+      "se on Xboxin kiintolevykuvassa, eikä Gargosy osaa vielä ottaa yhden pelin tallennusta siitä pois",
+  "The emulator has more than one user ({0}), and Gargosy doesn't know which is yours. Pick it under Settings → Emulator settings → Emulator users.": "Emulaattorilla on useampi kuin yksi käyttäjä ({0}), eikä Gargosy tiedä, mikä on sinun. Valitse se kohdassa Asetukset → Emulaattorien asetukset → Emulaattorin käyttäjät.",
+  "Emulator users": "Emulaattorin käyttäjät",
+  "These emulators keep saves per user of their own. With one user, its saves sync. With more, pick the one that is yours, so the right saves go to RomM.": "Nämä emulaattorit tallentavat omien käyttäjiensä mukaan. Yhdellä käyttäjällä sen tallennukset synkronoidaan. Useammalla valitse omasi, jotta oikeat tallennukset menevät RomMiin.",
+  "{0} has no users yet. Start it once, then pick one here.":
+      "Emulaattorilla {0} ei ole vielä käyttäjiä. Käynnistä se kerran ja valitse sitten käyttäjä tästä.",
+  "Your user in {0}": "Käyttäjäsi emulaattorissa {0}",
+  "The only one there": "Ainoa, joka on",
+  "Not picked: {0} users": "Ei valittu: {0} käyttäjää",
+  "No users yet": "Ei vielä käyttäjiä",
 };

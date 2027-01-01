@@ -1195,4 +1195,15 @@ const svText = <String, String>{
   "it's in backup RAM other games may share, and Gargosy can't take one game's save out of it yet":
       "den ligger i backup-RAM som andra spel kan dela, och Gargosy kan inte ta ut ett spels sparning ur det än",
   "Another game changed the backup RAM this save goes in since it last synced{0}. Play that game once so its save goes to RomM, then try again.": "Ett annat spel har ändrat backup-RAM:et som sparningen ska in i sedan det senast synkades{0}. Spela det spelet en gång så att dess sparning kommer till RomM, och försök sedan igen.",
+  "it's on the Xbox's hard disk image, and Gargosy can't take one game's save off it yet":
+      "den ligger på Xboxens hårddiskavbild, och Gargosy kan inte ta ut ett spels sparning ur den än",
+  "The emulator has more than one user ({0}), and Gargosy doesn't know which is yours. Pick it under Settings → Emulator settings → Emulator users.": "Emulatorn har mer än en användare ({0}), och Gargosy vet inte vilken som är din. Välj den under Inställningar → Emulatorinställningar → Emulatoranvändare.",
+  "Emulator users": "Emulatoranvändare",
+  "These emulators keep saves per user of their own. With one user, its saves sync. With more, pick the one that is yours, so the right saves go to RomM.": "De här emulatorerna sparar per egen användare. Med en användare synkas dess sparningar. Med fler väljer du den som är din, så att rätt sparningar går till RomM.",
+  "{0} has no users yet. Start it once, then pick one here.":
+      "{0} har inga användare än. Starta den en gång och välj sedan en här.",
+  "Your user in {0}": "Din användare i {0}",
+  "The only one there": "Den enda som finns",
+  "Not picked: {0} users": "Inte vald: {0} användare",
+  "No users yet": "Inga användare än",
 };

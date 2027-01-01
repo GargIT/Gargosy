@@ -25,6 +25,12 @@ What changed in each release of Gargosy. The format follows
   Gear, DS (RetroArch and melonDS), Saturn, Sega CD, Wii and 3DS go through sigil too,
   in the same form as RomM and Argosy. Saves already on RomM still come back
   (#330).
+- Saves of Switch (Eden, Ryujinx), Wii U (Cemu), PS3 (RPCS3) and Xbox 360
+  (Xenia) go through sigil, per user of the emulator, and Xbox (xemu) saves
+  sync for the first time, off its hard disk image. With one emulator user
+  its saves sync; with more, Settings → Emulator settings → Emulator users
+  asks which is yours. Saves Gargosy uploaded before still come back, except
+  Xbox 360 saves from before, which lack the headers Xenia needs (#330).
 
 ### Fixed
 

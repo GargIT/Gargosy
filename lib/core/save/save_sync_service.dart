@@ -129,18 +129,21 @@ class SaveSyncService {
   /// [_retroarch], wrapped by sigil for the games it syncs (issue #7).
   late final SaveStrategy _retroarchSaves;
   late final SaveStrategy _dolphin;
-  late final EdenSaveStrategy _eden;
-  late final RyujinxSaveStrategy _ryujinx;
+  late final SaveStrategy _eden;
+  late final SaveStrategy _ryujinx;
   late final WindowsSaveStrategy _windows;
   late final SaveStrategy _pcsx2;
-  late final Rpcs3SaveStrategy _rpcs3;
-  late final XeniaSaveStrategy _xenia;
+  late final SaveStrategy _rpcs3;
+  late final SaveStrategy _xenia;
+
+  /// xemu: saves through sigil alone (#330), off its drive image.
+  late final SaveStrategy? _xemu;
   late final SaveStrategy _duckstation;
   late final MelonDsSaveStrategy _melonds;
   late final SaveStrategy _mgba;
   late final SaveStrategy _ppsspp;
   late final SaveStrategy? _flycast;
-  late final CemuSaveStrategy _cemu;
+  late final SaveStrategy _cemu;
   late final AzaharSaveStrategy _azahar;
   late final AresSaveStrategy _ares;
   late final ScummVmSaveStrategy _scummvm;
@@ -166,25 +169,29 @@ class SaveSyncService {
     _retroarch = RetroArchSaveStrategy(_directoryService, prefs: _prefs, platform: platform);
     _retroarchSaves = wrap('retroarch', _retroarch);
     _dolphin = wrap('dolphin', DolphinSaveStrategy(_directoryService, platform: platform));
-    _eden = EdenSaveStrategy(_directoryService, onMappingResolved: saveMappedFolder, platform: platform);
-    _ryujinx = RyujinxSaveStrategy(
-      onMappingResolved: saveMappedFolder,
-      platform: platform,
-      // Gargosy: in a profile, the folder Ryujinx is started on with -r (issue #9).
-      profileRoot: _directoryService is ProfileRootedDirectories
-          ? () => _directoryService.getEmulatorDirectory('ryujinx')
-          : null,
+    _eden = wrap('eden', EdenSaveStrategy(_directoryService, onMappingResolved: saveMappedFolder, platform: platform));
+    _ryujinx = wrap(
+      'ryujinx',
+      RyujinxSaveStrategy(
+        onMappingResolved: saveMappedFolder,
+        platform: platform,
+        // Gargosy: in a profile, the folder Ryujinx is started on with -r (issue #9).
+        profileRoot: _directoryService is ProfileRootedDirectories
+            ? () => _directoryService.getEmulatorDirectory('ryujinx')
+            : null,
+      ),
     );
     _windows = WindowsSaveStrategy(_prefs, platform: platform);
     _pcsx2 = wrap('pcsx2', Pcsx2SaveStrategy(_directoryService, _prefs, platform: platform));
-    _rpcs3 = Rpcs3SaveStrategy(_directoryService, platform: platform);
-    _xenia = XeniaSaveStrategy(_directoryService, platform: platform);
+    _rpcs3 = wrap('rpcs3', Rpcs3SaveStrategy(_directoryService, platform: platform));
+    _xenia = wrap('xenia_canary', XeniaSaveStrategy(_directoryService, platform: platform));
+    _xemu = wrapSaves('xemu', null);
     _duckstation = wrap('duckstation', DuckstationSaveStrategy(_directoryService, _prefs, platform: platform));
     _melonds = MelonDsSaveStrategy(_directoryService, platform: platform);
     _mgba = wrap('mgba', MgbaSaveStrategy(_directoryService, platform: platform));
     _ppsspp = wrap('ppsspp', PpssppSaveStrategy(_directoryService, platform: platform));
     _flycast = wrapSaves('flycast', null);
-    _cemu = CemuSaveStrategy(_directoryService, platform: platform);
+    _cemu = wrap('cemu', CemuSaveStrategy(_directoryService, platform: platform));
     _azahar = AzaharSaveStrategy(_directoryService, onMappingResolved: saveMappedFolder, platform: platform);
     _ares = AresSaveStrategy(_directoryService, platform: platform);
     _scummvm = ScummVmSaveStrategy(_directoryService);
@@ -307,6 +314,8 @@ class SaveSyncService {
       case 'xbox360':
       case 'xbla':
         return _xenia;
+      case 'xbox':
+        return _xemu;
       case 'wiiu':
       case 'wii-u':
       case 'nintendo-wii-u':
@@ -462,6 +471,7 @@ class SaveSyncService {
     if (id == 'rpcs3') return _rpcs3;
     if (id == 'dolphin') return _dolphin;
     if (id == 'xenia' || id == 'xenia_canary') return _xenia;
+    if (id == 'xemu') return _xemu;
     if (id == 'eden') return _eden;
     if (id == 'ryujinx') return _ryujinx;
     if (id == 'windows_native') return _windows;
@@ -2104,7 +2114,7 @@ class SaveSyncService {
   }
 
   WindowsSaveStrategy get windowsSaveStrategy => _windows;
-  EdenSaveStrategy get edenSaveStrategy => _eden;
+  EdenSaveStrategy get edenSaveStrategy => _eden.unwrapped as EdenSaveStrategy;
   AzaharSaveStrategy get azaharSaveStrategy => _azahar;
 
   void setNdsCore(String core) {

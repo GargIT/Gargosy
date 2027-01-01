@@ -55,7 +55,7 @@ class RyujinxSaveStrategy extends SaveStrategy {
   //  LAYER 1 — Title ID Resolution
   // ═══════════════════════════════════════════════════════════════════════════
 
-  @visibleForTesting
+  /// Gargosy (#330): also sigil's way to the game's id.
   Future<String> resolveTitleId(String romPath, Game game) async {
     // RomM's id (RomM 5.3+) first: the header and file name are slower, and
     // the cached mapping below can be stale.

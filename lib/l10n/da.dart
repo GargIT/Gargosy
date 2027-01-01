@@ -1195,4 +1195,15 @@ const daText = <String, String>{
   "it's in backup RAM other games may share, and Gargosy can't take one game's save out of it yet":
       "det ligger i backup-RAM, som andre spil kan dele, og Gargosy kan endnu ikke tage ét spils gemte spil ud af det",
   "Another game changed the backup RAM this save goes in since it last synced{0}. Play that game once so its save goes to RomM, then try again.": "Et andet spil har ændret den backup-RAM, som dette gemte spil skal ind i, siden den sidst blev synkroniseret{0}. Spil det spil én gang, så dets gemte spil kommer til RomM, og prøv så igen.",
+  "it's on the Xbox's hard disk image, and Gargosy can't take one game's save off it yet":
+      "den ligger på Xboxens harddiskbillede, og Gargosy kan endnu ikke tage ét spils gemte spil ud af det",
+  "The emulator has more than one user ({0}), and Gargosy doesn't know which is yours. Pick it under Settings → Emulator settings → Emulator users.": "Emulatoren har mere end én bruger ({0}), og Gargosy ved ikke, hvilken der er din. Vælg den under Indstillinger → Emulatorindstillinger → Emulatorbrugere.",
+  "Emulator users": "Emulatorbrugere",
+  "These emulators keep saves per user of their own. With one user, its saves sync. With more, pick the one that is yours, so the right saves go to RomM.": "Disse emulatorer gemmer pr. egen bruger. Med én bruger synkroniseres dens gemte spil. Med flere vælger du den, der er din, så de rigtige gemte spil går til RomM.",
+  "{0} has no users yet. Start it once, then pick one here.":
+      "{0} har ingen brugere endnu. Start den én gang, og vælg så en her.",
+  "Your user in {0}": "Din bruger i {0}",
+  "The only one there": "Den eneste, der er",
+  "Not picked: {0} users": "Ikke valgt: {0} brugere",
+  "No users yet": "Ingen brugere endnu",
 };
