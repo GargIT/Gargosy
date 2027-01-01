@@ -13,7 +13,7 @@ import '../core/save/save_strategy.dart';
 /// collected), planned for deleting. sigil picks the game's saves, so
 /// nothing here guesses from ids:
 /// - a file in a save folder (a PCSX2 folder card's, PSP's `SAVEDATA`, a
-///   Wii title's `data`):
+///   Wii title's `data`, a 3DS title's `data\00000001`):
 ///   sigil read only the game's folders, and each goes whole;
 /// - a PS1 or PS2 card file: the unit is a card holding only the game's
 ///   saves, and those come off the card; the other games' stay;
@@ -70,7 +70,12 @@ bool _isSaveFolder(String folder) {
   // A Wii title's `Wii\title\<category>\<code>\data` (#330).
   final wii =
       p.basename(folder).toLowerCase() == 'data' && p.basename(p.dirname(p.dirname(parent))).toLowerCase() == 'title';
+  // A 3DS title's `title\<high>\<low>\data\00000001` (#330).
+  final threeDs =
+      p.basename(parent).toLowerCase() == 'data' &&
+      p.basename(p.dirname(p.dirname(p.dirname(parent)))).toLowerCase() == 'title';
   return wii ||
+      threeDs ||
       p.basename(parent).toUpperCase() == 'SAVEDATA' ||
       io.File(p.join(parent, '_pcsx2_superblock')).existsSync();
 }

@@ -222,8 +222,7 @@ class AzaharSaveStrategy extends SaveStrategy with StateSyncCapable {
   /// RomM's 3DS `save_target` as `<high>/<low>` of the base game's title:
   /// `00040000/00033500`, also from a flat `0004000000033500`. An update's
   /// (`0004000e`) or DLC's (`0004008c`) id becomes the game's, where the
-  /// save is. Null for anything else.
-  @visibleForTesting
+  /// save is. Null for anything else. Also sigil's save folder (#330).
   static String? rommTitlePath(String? saveTarget) {
     var id = GameIdResolver.clean(saveTarget)?.toLowerCase();
     if (id == null) return null;
