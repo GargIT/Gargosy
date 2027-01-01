@@ -7,7 +7,7 @@ import 'package:path/path.dart' as p;
 /// The sigil version the bindings in sigil_bindings.dart were written for
 /// (the submodule's tag). Another version's structs may differ, so its
 /// library is refused rather than read wrongly.
-const sigilPinnedVersion = '1.0.0';
+const sigilPinnedVersion = '2.3.0';
 
 /// sigil.dll could not be used: not built, not beside Gargosy.exe, or
 /// another version than Gargosy was built for.

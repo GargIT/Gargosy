@@ -166,6 +166,7 @@ void main() {
 
   group("this PC's newer save is protected", () {
     late List<bool> overwrites;
+    late List<String?> names;
     SigilSaveStrategy watching({int failWith = 0}) => SigilSaveStrategy.forEmulator(
       'mgba',
       base: base,
@@ -174,11 +175,20 @@ void main() {
       unitsDir: p.join(tmp.path, 'u'),
       restore: (call, unit) async {
         overwrites.add(call.overwriteLocal);
+        names.add(call.unitName);
         if (failWith != 0) throw SigilSyncError(failWith, 'conflict');
         return const SigilRestored(state: null, hardcoreMarker: false);
       },
     )!;
-    setUp(() => overwrites = []);
+    setUp(() {
+      overwrites = [];
+      names = [];
+    });
+
+    test("restore tells sigil the name RomM stored the unit under (sigil 2 places a save by it, #330)", () async {
+      await watching().restoreSave(_game('gb'), rom, Uint8List(10), 'Tetris (World).srm');
+      expect(names, ['Tetris (World).srm']);
+    });
 
     test("an automatic pull never overwrites a local change; a restore you chose does", () async {
       final s = watching();
@@ -467,7 +477,6 @@ void main() {
           identityHash: '',
           changed: false,
           state: null,
-          holding: null,
           unowned: [],
           restoreAgain: false,
         );
@@ -581,7 +590,6 @@ void main() {
             identityHash: '',
             changed: false,
             state: null,
-            holding: null,
             unowned: [],
             restoreAgain: false,
           );
@@ -638,7 +646,6 @@ void main() {
           identityHash: '',
           changed: false,
           state: null,
-          holding: null,
           unowned: [],
           restoreAgain: false,
         );

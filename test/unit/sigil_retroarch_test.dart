@@ -94,10 +94,7 @@ void main() {
   // platforms are refused, and RetroArch keeps its own strategy for them.
   for (final (layout, platform, rom) in [
     ('snes9x', 'snes', r'D:\roms\snes\Super Metroid.sfc'),
-    ('mgba', 'gba', r'D:\roms\gba\Golden Sun.gba'),
-    ('genesis_plus_gx', 'genesis', r'D:\roms\genesis\Phantasy Star IV.md'),
     ('fceumm', 'nes', r'D:\roms\nes\Zelda.nes'),
-    ('melonds', 'nds', r'D:\roms\nds\Mario.nds'),
     ('fbneo', 'arcade', r'D:\roms\arcade\sf2.zip'),
   ]) {
     test('$layout ($platform): refused by sigil (unsupported format)', () async {
@@ -107,6 +104,25 @@ void main() {
         SigilEngine.collect(call(layout, platform, rom, a)),
         throwsA(isA<SigilSyncError>().having((e) => e.code, 'code', -4)),
       );
+    });
+  }
+
+  // sigil 2 syncs these too (#330 part 2); Gargosy doesn't send them to it yet.
+  for (final (layout, platform, rom, ext) in [
+    ('mgba', 'gba', r'D:\roms\gba\Golden Sun.gba', 'srm'),
+    ('genesis_plus_gx', 'genesis', r'D:\roms\genesis\Phantasy Star IV.md', 'srm'),
+    // The legacy melonDS core writes its own `.sav` (docs/platforms/nds.md).
+    ('melonds', 'nds', r'D:\roms\nds\Mario.nds', 'sav'),
+  ]) {
+    test('$layout ($platform): sigil 2 syncs it', () async {
+      final stem = '${p.basenameWithoutExtension(rom.split(r'\').last)}.$ext';
+      final a = root('a');
+      put(a, stem, pattern(3, 8192));
+      final got = await SigilEngine.collect(call(layout, platform, rom, a));
+      expect(got.data, isNotNull);
+      final b = root('b');
+      await SigilEngine.restore(call(layout, platform, rom, b), got.data!);
+      expect(read(b, stem), pattern(3, 8192));
     });
   }
 

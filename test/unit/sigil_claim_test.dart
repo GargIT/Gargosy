@@ -47,7 +47,6 @@ void main() {
         identityHash: '',
         changed: false,
         state: Uint8List(2),
-        holding: null,
         unowned: left,
         restoreAgain: false,
       );

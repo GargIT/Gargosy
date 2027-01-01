@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gargosy/sigil/sigil_library.dart';
 
 void main() {
-  test('sigil.dll loads and is the pinned version', () => expect(sigilVersion(), '1.0.0'));
+  test('sigil.dll loads and is the pinned version', () => expect(sigilVersion(), '2.3.0'));
 
   test('a missing sigil.dll is a clear error naming the file', () {
     final was = SigilLibrary.path;

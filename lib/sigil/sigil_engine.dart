@@ -109,8 +109,8 @@ SigilId? _identify(String lib, String path, String? platform) {
     if (_nothing.contains(code)) return null;
     if (code != sigilOk) throw SigilException(code, strerror(code).toDartString());
     final r = out.ref;
-    if (r.structVersion != sigilResultV4) {
-      throw SigilException(sigilErrInvalidArg, 'sigil_result is version ${r.structVersion}, not $sigilResultV4');
+    if (r.structVersion != sigilResultV7) {
+      throw SigilException(sigilErrInvalidArg, 'sigil_result is version ${r.structVersion}, not $sigilResultV7');
     }
     if (r.titleIdText.isEmpty) return null;
     return SigilId(

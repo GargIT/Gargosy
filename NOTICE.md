@@ -13,11 +13,11 @@ Each adapted file starts with `// Adapted from Freegosy (MIT, © 2026 abduznik).
 GNU LGPL (source at https://www.7-zip.org); its licence is in [LICENSES/7-Zip-LGPL.txt](LICENSES/7-Zip-LGPL.txt). Gargosy
 uses it unchanged to unpack emulator downloads.
 
-`sigil.dll` is argosy-sigil v1.0.0 (MPL-2.0), used unchanged, which reads game ids and moves saves. Its
-source code is available at https://github.com/rommapp/argosy-sigil/tree/v1.0.0 (and in this repository's
-`third_party/argosy-sigil`). Its licence and those of the libraries it bundles (zlib, zstd, LZMA SDK,
-tiny-AES-c, libchdr, and dr_flac inside libchdr, public domain) are in [LICENSES/argosy-sigil-MPL-2.0.txt](LICENSES/argosy-sigil-MPL-2.0.txt)
-and [LICENSES/libchdr.txt](LICENSES/libchdr.txt).
+`sigil.dll` is argosy-sigil v2.3.0 (MPL-2.0), used unchanged, which reads game ids and moves saves. Its
+source code is available at https://github.com/rommapp/argosy-sigil/tree/v2.3.0 (and in this repository's
+`third_party/argosy-sigil`). Its licence and those of the libraries it bundles (libchdr and dr_flac inside it,
+Zstandard, zlib, LZMA SDK, tiny-AES-c, buram, cabinetos) are in
+[LICENSES/argosy-sigil-MPL-2.0.txt](LICENSES/argosy-sigil-MPL-2.0.txt) and [LICENSES/libchdr.txt](LICENSES/libchdr.txt).
 
 `gamepads_windows_plugin.dll` is built from gamepads_windows 0.3.2 (https://github.com/flame-engine/gamepads),
 Copyright (c) 2023 Blue Fire, under the MIT License, patched so Gargosy doesn't crash when it closes. The

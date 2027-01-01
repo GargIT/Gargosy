@@ -18,6 +18,9 @@ What changed in each release of Gargosy. The format follows
 - About and the user menu show a test build's label after its version
   (`0.11.0+handtest.43aa4b1`), so a test build can be told from a release.
   Releases look the same as before.
+- Saves of PS1, PS2, GameCube, PSP, Dreamcast, N64, Game Boy and Game Boy
+  Color go through argosy-sigil 2.3 instead of 1.0, as RomM 5.6 will expect.
+  Saves already on RomM still come back as they are (#330).
 
 ### Fixed
 
