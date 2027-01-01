@@ -203,13 +203,18 @@ void main() {
       });
     }
 
-    test("DeSmuME 2015, which sigil has no row for, stays with RetroArch's strategy", () async {
-      base.loadCoreOverrides({'nds': 'desmume2015_libretro'});
-      final g = game('nds', 'Mario.nds');
-      final w = wrapper();
-      expect(w.uploadSlotFor(g), base.uploadSlotFor(g));
-      expect(w.restoresUnitsItselfFor(g), base.restoresUnitsItselfFor(g));
-    });
+    for (final slug in ['nds', 'nintendo-ds-lite']) {
+      test("$slug in DeSmuME 2015, which sigil has no row for, stays with RetroArch's strategy", () async {
+        base.loadCoreOverrides({slug: 'desmume2015_libretro'});
+        final g = game(slug, 'Mario.nds');
+        final w = wrapper();
+        expect(w.uploadSlotFor(g), base.uploadSlotFor(g));
+        expect(w.restoresUnitsItselfFor(g), base.restoresUnitsItselfFor(g));
+        expect(w.wrapped, same(base));
+        await w.getSaveFiles(g, p.join(tmp.path, 'Mario.nds')).catchError((_) => <io.File>[]);
+        expect(collected, isEmpty, reason: 'sigil is never asked');
+      });
+    }
   });
 
   group('Saturn and Sega CD through sigil (#330)', () {

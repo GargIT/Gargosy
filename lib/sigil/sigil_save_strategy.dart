@@ -165,8 +165,7 @@ final sigilEmulators = <String, SigilEmulator>{
       'game-boy-advance': 'gba',
       'game-boy-micro': 'gba',
       // sigil 2 (#330): cartridges take the default row (`{stem}.srm`) in
-      // genesis_plus_gx, picodrive and the others; Sega CD is a shared
-      // volume and isn't here yet.
+      // genesis_plus_gx, picodrive and the others.
       'genesis': 'genesis',
       'genesis-slash-megadrive': 'genesis',
       'megadrive': 'genesis',
@@ -198,7 +197,8 @@ final sigilEmulators = <String, SigilEmulator>{
       // A core on these platforms that sigil has no row for writes its own
       // files (DeSmuME 2015, Genesis Plus GX Wide's Sega CD): it stays with
       // RetroArch's strategy.
-      final rows = _coreRows[_retroArchPlatforms[game.platformSlug?.toLowerCase()]];
+      final slug = game.platformSlug?.toLowerCase() ?? '';
+      final rows = _coreRows[_retroArchPlatforms[slug] ?? _retroArchPlatforms[canonicalPlatformSlug(slug)]];
       if (rows != null && !rows.contains(core)) return null;
       return core;
     },
