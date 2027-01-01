@@ -13,6 +13,12 @@ What changed in each release of Gargosy. The format follows
   PCSX2, DuckStation, PPSSPP, mGBA, MAME and ScummVM. ares and Azahar no
   longer put them beside the ROM or at the root of the drive (#233).
 
+### Changed
+
+- About and the user menu show a test build's label after its version
+  (`0.11.0+handtest.43aa4b1`), so a test build can be told from a release.
+  Releases look the same as before.
+
 ### Fixed
 
 - On RomM 5.5, play time, Stats and play time limits count the play on
