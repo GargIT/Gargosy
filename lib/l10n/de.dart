@@ -637,6 +637,7 @@ const deText = <String, String>{
   'RomM id': 'RomM-ID',
   'RomM lets only its owner change this collection.': 'RomM lässt nur den Besitzer diese Sammlung ändern.',
   'RomM refused': 'RomM hat abgelehnt',
+  'RomM keeps it in the game\'s save history': 'RomM behält ihn im Speicherverlauf des Spiels',
   'RomM said no (error {0} for {1}).': 'RomM hat Nein gesagt (Fehler {0} für {1}).',
   'RomM save': 'RomM-Spielstand',
   'RomM\'s games couldn\'t be read.': 'Die Spiele von RomM konnten nicht gelesen werden.',
@@ -945,6 +946,8 @@ const deText = <String, String>{
       'es ist nicht bekannt, welcher Emulator diesen Spielstand erstellt hat',
   'it\'s deleted on this PC, but RomM can\'t be reached':
       'er ist auf diesem PC gelöscht, aber RomM ist nicht erreichbar',
+  'it\'s deleted on this PC, but RomM keeps it in the game\'s save history':
+      'auf diesem PC ist er gelöscht, aber RomM behält ihn im Speicherverlauf des Spiels',
   'it\'s this game\'s now, but RomM didn\'t take it yet; it goes up with the next upload':
       'er gehört jetzt zu diesem Spiel, aber RomM hat ihn noch nicht angenommen; er geht mit dem nächsten Hochladen',
   'just started': 'gerade gestartet',

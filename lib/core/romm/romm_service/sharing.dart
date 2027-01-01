@@ -47,8 +47,33 @@ mixin _RommSharing on _RommBase {
     try {
       final response = await _dio.put('/api/$kind/$id/visibility', data: {'is_public': shared}, options: _authOptions);
       return response.statusCode == 200;
+    } on DioException catch (e) {
+      // RomM 5.5 (#327): a save or state a sync channel holds is shared with
+      // its channel, the whole save history at once.
+      if (e.response?.statusCode == 409) return _setChannelShared(kind, id, shared);
+      debugPrint('[RomM] $kind/$id not ${shared ? 'shared' : 'made private'}: $e');
+      return false;
     } catch (e) {
       debugPrint('[RomM] $kind/$id not ${shared ? 'shared' : 'made private'}: $e');
+      return false;
+    }
+  }
+
+  /// [kind]/[id]'s channel shared or made private (`PATCH /api/channels/{id}`).
+  Future<bool> _setChannelShared(String kind, int id, bool shared) async {
+    try {
+      final item = await _dio.get('/api/$kind/$id', options: _authOptions);
+      final channel = item.data is Map ? (item.data as Map)['channel_id'] : null;
+      if (channel is! String || channel.isEmpty) return false;
+      final r = await _dio.patch(
+        '/api/channels/$channel',
+        data: {'is_public': shared},
+        options: _authOptions.copyWith(contentType: 'application/json'),
+      );
+      debugPrint('[RomM] $kind/$id is in channel $channel: the channel ${shared ? 'shared' : 'made private'}');
+      return r.statusCode == 200;
+    } catch (e) {
+      debugPrint('[RomM] $kind/$id\'s channel not ${shared ? 'shared' : 'made private'}: $e');
       return false;
     }
   }

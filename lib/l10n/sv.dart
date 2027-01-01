@@ -635,6 +635,7 @@ const svText = <String, String>{
   'RomM id': 'RomM-id',
   'RomM lets only its owner change this collection.': 'RomM låter bara ägaren ändra den här samlingen.',
   'RomM refused': 'RomM vägrade',
+  'RomM keeps it in the game\'s save history': 'RomM sparar den i spelets sparhistorik',
   'RomM said no (error {0} for {1}).': 'RomM sa nej (fel {0} för {1}).',
   'RomM save': 'RomM-sparfil',
   'RomM\'s games couldn\'t be read.': 'RomM:s spel kunde inte läsas.',
@@ -940,6 +941,8 @@ const svText = <String, String>{
   'it isn\'t a {0} state': 'det är inte ett {0}-sparläge',
   'it isn\'t known which emulator made this save': 'det är okänt vilken emulator som gjorde sparfilen',
   'it\'s deleted on this PC, but RomM can\'t be reached': 'det är borttaget på den här datorn, men RomM kan inte nås',
+  'it\'s deleted on this PC, but RomM keeps it in the game\'s save history':
+      'den är borttagen på den här datorn, men RomM sparar den i spelets sparhistorik',
   'it\'s this game\'s now, but RomM didn\'t take it yet; it goes up with the next upload':
       'den är spelets nu, men RomM har inte tagit emot den än; den laddas upp med nästa uppladdning',
   'just started': 'nyss börjat',

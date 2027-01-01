@@ -153,6 +153,33 @@ void main() {
       expect((await player.romm.getSaves(game.id)).where((s) => s.id == '$id'), isEmpty);
     });
 
+    test('shares a slot save and deletes it, through its channel where RomM keeps one (#327)', () async {
+      final slot = 'gargosy-e2e-channel';
+      final ids = <int>[];
+      String? channel;
+      try {
+        for (final seed in [3, 4]) {
+          final file = await fileOf('${E2eEnv.mark} channel.srm', bytesOf(8 * 1024, seed));
+          final up = await player.romm.uploadSave(game.id, file, emulator: 'gargosy-e2e', slot: slot);
+          expect(up.ok, isTrue, reason: 'conflict: ${up.conflict}');
+          ids.add(up.saved!['id'] as int);
+          // RomM 5.5 files a slot upload under the slot's channel; 5.4 has none.
+          channel ??= up.saved!['channel_id'] as String?;
+        }
+        expect(await player.romm.setSaveShared(ids.last, true), isTrue);
+        expect(await player.romm.setSaveShared(ids.last, false), isTrue);
+      } finally {
+        try {
+          expect(await player.romm.deleteSaves(ids), isTrue);
+        } on HeldInSaveHistory {
+          // Kept in the channel's history: the channel goes instead.
+          expect(channel, isNotNull);
+          final r = await player.romm.dio.delete('/api/channels/$channel', options: player.romm.authOptions);
+          expect(r.statusCode, 204);
+        }
+      }
+    });
+
     test('uploads a state, labels it and pulls it back', () async {
       final bytes = bytesOf(4 * 1024, 2);
       final file = await fileOf('${E2eEnv.mark} state.state', bytes);

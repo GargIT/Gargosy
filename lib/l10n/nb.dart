@@ -635,6 +635,7 @@ const nbText = <String, String>{
   'RomM id': 'RomM-ID',
   'RomM lets only its owner change this collection.': 'RomM lar bare eieren endre denne samlingen.',
   'RomM refused': 'RomM nektet',
+  'RomM keeps it in the game\'s save history': 'RomM beholder den i spillets lagringshistorikk',
   'RomM said no (error {0} for {1}).': 'RomM sa nei (feil {0} for {1}).',
   'RomM save': 'RomM-lagringsfil',
   'RomM\'s games couldn\'t be read.': 'RomMs spill kunne ikke leses.',
@@ -939,6 +940,8 @@ const nbText = <String, String>{
   'it isn\'t a {0} state': 'den er ikke en {0}-savestate',
   'it isn\'t known which emulator made this save': 'det er ikke kjent hvilken emulator som laget denne lagringsfilen',
   'it\'s deleted on this PC, but RomM can\'t be reached': 'den er slettet på denne PC-en, men RomM svarer ikke',
+  'it\'s deleted on this PC, but RomM keeps it in the game\'s save history':
+      'den er slettet på denne PC-en, men RomM beholder den i spillets lagringshistorikk',
   'it\'s this game\'s now, but RomM didn\'t take it yet; it goes up with the next upload':
       'den hører til dette spillet nå, men RomM har ikke tatt imot den ennå; den går med neste opplasting',
   'just started': 'nettopp startet',

@@ -29,7 +29,11 @@ Future<void> deleteSaveEntry(
       final id = save.rommSave?['id'];
       if (id is! int || romm == null) throw StateError(tr('RomM has no id for this save'));
       if (save.owner != null) throw StateError(tr('another player\'s save isn\'t yours to delete'));
-      if (!await romm.deleteSaves([id])) throw StateError(tr('RomM refused'));
+      try {
+        if (!await romm.deleteSaves([id])) throw StateError(tr('RomM refused'));
+      } on HeldInSaveHistory {
+        throw StateError(tr('RomM keeps it in the game\'s save history'));
+      }
     case SaveSource.backup:
       final entry = save.backup;
       if (entry == null || backups == null) throw StateError(tr('the backup is gone'));
@@ -151,10 +155,14 @@ Future<String?> deleteOwnState(
   await resume.forgetState(game, entry.fileName);
   final id = entry.remoteId;
   if (id == null) return null;
-  if (romm == null || romm.isOffline.value || !await romm.deleteStates([id])) {
+  try {
+    if (romm != null && !romm.isOffline.value && await romm.deleteStates([id])) return null;
+  } on HeldInSaveHistory {
     return entry.localFile == null
-        ? tr('RomM can\'t be reached')
-        : tr('it\'s deleted on this PC, but RomM can\'t be reached');
+        ? tr('RomM keeps it in the game\'s save history')
+        : tr('it\'s deleted on this PC, but RomM keeps it in the game\'s save history');
   }
-  return null;
+  return entry.localFile == null
+      ? tr('RomM can\'t be reached')
+      : tr('it\'s deleted on this PC, but RomM can\'t be reached');
 }

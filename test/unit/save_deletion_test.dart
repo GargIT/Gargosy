@@ -318,6 +318,26 @@ void main() {
       expect(state.existsSync(), isFalse);
     });
 
+    test("RomM 5.5 keeping it in a save history (#327): deleted here, and it says why RomM's stayed", () async {
+      final state = file(saves, 'Metroid Fusion.ss1');
+      adapter.onPost(
+        '/api/states/delete',
+        (server) => server.reply(409, {'detail': 'belongs to a sync channel'}),
+        data: {
+          'states': [8],
+        },
+      );
+      final partly = await deleteOwnState(
+        game,
+        entry(local: state, remoteId: 8),
+        resume: resume,
+        guard: guard,
+        romm: romm,
+      );
+      expect(partly, contains("RomM keeps it in the game's save history"));
+      expect(state.existsSync(), isFalse);
+    });
+
     test("another player's state is never deleted", () async {
       await expectLater(
         deleteOwnState(

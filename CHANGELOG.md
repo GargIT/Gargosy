@@ -31,6 +31,9 @@ What changed in each release of Gargosy. The format follows
 - RomM 5.5's arcade platforms FinalBurn Alpha (`fba`) and AdvanceMAME
   (`mame-advmame`) play in FinalBurn Neo and MAME, and their sets stay
   zipped, as on the Arcade platform (#329).
+- On RomM 5.5, sharing a save or state that RomM keeps in the game's save
+  history shares that history, and deleting one says that RomM keeps it
+  instead of "RomM refused" (#327).
 
 ## [0.11.0] - 2026-11-22
 
