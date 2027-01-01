@@ -55,8 +55,13 @@ Checked on 2026-10-12 against argosy-sigil v1.0.0 and again on 2027-01-01 agains
 | PS1 | `pcsx_rearmed` | the game's card `<stem>.srm` | `<stem>.srm` | pass |
 | PS2 (LRPS2) | `pcsx2`, root `system\pcsx2\memcards` | an 8 MB card with only this game's saves | shared `Mcd001.ps2`: this game's saves replaced, the other games' left; `pcsx2_shared_memory_cards=disabled`: `<stem>.ps2` | pass, on cards made by Gargosy's card writer, **not yet on a card LRPS2 made** |
 | SNES, NES, arcade | `snes9x`, `fceumm`, `fbneo` | — | — | sigil's sync refuses them (`unsupported format`): RetroArch's own strategy keeps them |
-| GBA, Genesis, NDS (the legacy `melonds` core) | `mgba`, `genesis_plus_gx`, `melonds` | — | — | sigil 2 syncs them (round trip passes), but Gargosy doesn't send them to it yet: RetroArch's own strategy keeps them (#330 part 2) |
-| Saturn, Sega CD, Dreamcast | — | — | — | not checked (needs real volumes): RetroArch's own strategy keeps them for now |
+| GBA (#330) | any core: `mgba`, `vbam` (default row), `gpsp`, `vba_next` | `<stem>.srm`, the chip at its size (a zip with `clock.rtc` when the emulator kept a clock) | the core's own file | pass. A chip of all 0xFF is no save; a raw `.srm` uploaded before sigil restores |
+| Mega Drive, 32X, Master System, Game Gear (#330) | any core (`genesis_plus_gx`, `picodrive`, `gearsystem`, `smsplus`, `blastem`: the default row) | `<stem>.srm` | `<stem>.srm` | pass. A hardware variant's slug (`sega-nomad`) counts as its system |
+| DS (#330) | `melondsds` (default row, `.srm`), `melonds` (`.sav`), `desmume` (`.dsv` with its footer) | the raw save, `<stem>.srm` | the core's own file | pass. DeSmuME 2015 has no row and keeps RetroArch's strategy; DSi platforms (`nintendo-dsi*`) keep it too, for DSiWare's title data |
+| Saturn, Sega CD (#330) | `mednafen_saturn`, `kronos`, `yabause`, `yabasanshiro`; Sega CD `genesis_plus_gx` | the game's saves from the backup RAM volumes | the game's saves put back beside the others' | wiring checked; the volumes themselves need real files (hand test 193). Genesis Plus GX Wide's Sega CD has no row and keeps RetroArch's strategy. Deleting this PC's save is refused |
+| Dreamcast | — | — | — | RetroArch's Flycast core isn't sent to sigil yet; standalone Flycast is |
+
+Standalone emulators through sigil since #330: mGBA for GBA too (`mgba_standalone`, `<stem>.sav` in `saves\`), and melonDS (`melonds`, `<stem>.sav` in `portable\saves`).
 
 ## Save states (state-sync plan, #58–#66)
 
