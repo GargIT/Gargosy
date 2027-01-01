@@ -1197,4 +1197,6 @@ const deText = <String, String>{
   "Installed with {0}: update it with {1}": "Installiert mit {0}: aktualisiere mit {1}",
   "Update with {0}": "Mit {0} aktualisieren",
   "winget keeps this Gargosy folder in its own package folder. Uninstalling with --purge, or from Windows' Installed apps, can delete your ROMs, emulators and saves with it. Back up the userdata folder first.": "winget legt diesen Gargosy-Ordner in seinem eigenen Paketordner ab. Eine Deinstallation mit --purge oder über „Installierte Apps“ in Windows kann deine ROMs, Emulatoren und Spielstände mit löschen. Sichere zuerst den Ordner userdata.",
+  "it's in backup RAM other games may share, and Gargosy can't take one game's save out of it yet": "er liegt im Backup-RAM, das andere Spiele teilen können, und Gargosy kann den Spielstand eines Spiels noch nicht daraus entfernen",
+  "Another game changed the backup RAM this save goes in since it last synced{0}. Play that game once so its save goes to RomM, then try again.": "Ein anderes Spiel hat das Backup-RAM, in das dieser Spielstand gehört, seit der letzten Synchronisierung geändert{0}. Spiele dieses Spiel einmal, damit sein Spielstand zu RomM kommt, und versuche es dann erneut.",
 };

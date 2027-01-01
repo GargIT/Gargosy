@@ -1190,4 +1190,6 @@ const fiText = <String, String>{
   "Installed with {0}: update it with {1}": "Asennettu: {0}. Päivitä komennolla {1}",
   "Update with {0}": "Päivitä: {0}",
   "winget keeps this Gargosy folder in its own package folder. Uninstalling with --purge, or from Windows' Installed apps, can delete your ROMs, emulators and saves with it. Back up the userdata folder first.": "winget pitää tämän Gargosy-kansion omassa pakettikansiossaan. Jos poistat asennuksen valinnalla --purge tai Windowsin Asennetuista sovelluksista, ROMisi, emulaattorisi ja tallennuksesi voivat poistua sen mukana. Varmuuskopioi userdata-kansio ensin.",
+  "it's in backup RAM other games may share, and Gargosy can't take one game's save out of it yet": "se on varmuus-RAM:issa, jota muut pelit voivat jakaa, eikä Gargosy osaa vielä ottaa yhden pelin tallennusta siitä pois",
+  "Another game changed the backup RAM this save goes in since it last synced{0}. Play that game once so its save goes to RomM, then try again.": "Toinen peli on muuttanut varmuus-RAM:ia, johon tämä tallennus kuuluu, viimeisimmän synkronoinnin jälkeen{0}. Pelaa sitä peliä kerran, jotta sen tallennus menee RomMiin, ja yritä sitten uudelleen.",
 };

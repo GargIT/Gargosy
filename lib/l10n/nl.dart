@@ -1193,4 +1193,6 @@ const nlText = <String, String>{
   "Installed with {0}: update it with {1}": "Geïnstalleerd met {0}: werk bij met {1}",
   "Update with {0}": "Bijwerken met {0}",
   "winget keeps this Gargosy folder in its own package folder. Uninstalling with --purge, or from Windows' Installed apps, can delete your ROMs, emulators and saves with it. Back up the userdata folder first.": "winget bewaart deze Gargosy-map in zijn eigen pakketmap. Verwijderen met --purge, of via Geïnstalleerde apps in Windows, kan je ROM's, emulators en saves meeverwijderen. Maak eerst een back-up van de map userdata.",
+  "it's in backup RAM other games may share, and Gargosy can't take one game's save out of it yet": "hij staat in back-up-RAM dat andere games kunnen delen, en Gargosy kan de opslag van één game er nog niet uit halen",
+  "Another game changed the backup RAM this save goes in since it last synced{0}. Play that game once so its save goes to RomM, then try again.": "Een andere game heeft het back-up-RAM waar deze opslag in hoort gewijzigd sinds de laatste synchronisatie{0}. Speel die game één keer zodat de opslag ervan naar RomM gaat, en probeer het dan opnieuw.",
 };

@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gargosy/providers/retry.dart';
 import 'package:gargosy/core/platform/platform_info.dart';
 import 'package:gargosy/core/romm/romm_models.dart';
+import 'package:gargosy/core/save/save_strategy.dart';
 import 'package:gargosy/core/save/state_sync_capable.dart';
 import 'package:gargosy/core/save/strategies/retroarch_save_strategy.dart';
 import 'package:gargosy/profiles/login_store.dart';
@@ -211,8 +212,53 @@ void main() {
     });
   });
 
+  group('Saturn and Sega CD through sigil (#330)', () {
+    for (final (slug, core, layout) in [
+      ('saturn', 'mednafen_saturn_libretro', 'mednafen_saturn'),
+      ('saturn', 'kronos_libretro', 'kronos'),
+      ('saturn', 'yabause_libretro', 'yabause'),
+      ('saturn', 'yabasanshiro_libretro', 'yabasanshiro'),
+      ('segacd', 'genesis_plus_gx_libretro', 'genesis_plus_gx'),
+    ]) {
+      test('$slug in $layout: sigil\'s layout, saves\\ as the root, the core\'s options along', () async {
+        io.File(p.join(dataDir, 'config', 'retroarch-core-options.cfg'))
+          ..createSync(recursive: true)
+          ..writeAsStringSync('genesis_plus_gx_system_bram = "per game"\n');
+        base.loadCoreOverrides({slug: core});
+        final g = game(slug, 'Game.cue', titleId: 'T-12345');
+        await wrapper().getSaveFiles(g, p.join(tmp.path, 'Game.cue'));
+        expect(collected.single.layout, layout);
+        expect(collected.single.platform, slug);
+        expect(collected.single.saveRoot, p.join(dataDir, 'saves'));
+        expect(collected.single.options['genesis_plus_gx_system_bram'], 'per game');
+      });
+    }
+
+    for (final (slug, core) in [('segacd', 'genesis_plus_gx_wide_libretro')]) {
+      test("$slug in $core, which sigil has no row for, stays with RetroArch's strategy", () {
+        base.loadCoreOverrides({slug: core});
+        final g = game(slug, 'Game.cue');
+        expect(wrapper().uploadSlotFor(g), base.uploadSlotFor(g));
+        expect(wrapper().restoresUnitsItselfFor(g), base.restoresUnitsItselfFor(g));
+      });
+    }
+
+    test('an empty backup RAM is no save: nothing goes up', () async {
+      base.loadCoreOverrides({'saturn': 'mednafen_saturn_libretro'});
+      expect(await wrapper(real: true).getSaveFiles(game('saturn', 'Game.cue'), p.join(tmp.path, 'Game.cue')), isEmpty);
+    });
+
+    test("deleting this PC's save is refused: the backup RAM may hold other games' saves", () async {
+      base.loadCoreOverrides({'saturn': 'mednafen_saturn_libretro'});
+      await expectLater(
+        wrapper().saveDeletionFor(game('saturn', 'Game.cue'), p.join(tmp.path, 'Game.cue')),
+        throwsA(isA<SaveSyncNotPossibleException>().having((e) => e.message, 'message', contains('backup RAM'))),
+      );
+    });
+  });
+
   group('what stays with RetroArch\'s own strategy', () {
-    for (final slug in ['snes', 'segacd', 'nes', 'nintendo-dsi', 'arcade', 'dc', 'saturn']) {
+    for (final slug in ['snes', 'nes', 'nintendo-dsi', 'arcade', 'dc']) {
       test('$slug: not sigil\'s (sigil refuses its saves, or it is not checked yet)', () async {
         final w = wrapper();
         final g = game(slug, 'Game.bin');

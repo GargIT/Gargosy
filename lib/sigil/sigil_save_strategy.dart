@@ -13,6 +13,7 @@ import '../core/save/save_strategy.dart';
 import '../core/save/state_sync_capable.dart';
 import '../core/save/strategies/retroarch_save_strategy.dart';
 import '../core/storage/ini_file.dart';
+import '../l10n/tr.dart';
 import '../emulators/pcsx2_folder_card.dart';
 import 'rom_game_ids.dart';
 import 'sigil_save_deletion.dart';
@@ -176,13 +177,22 @@ final sigilEmulators = <String, SigilEmulator>{
       'nds': 'nds',
       'nintendo-ds': 'nds',
       'ds': 'nds',
+      // sigil 2 (#330): backup RAM volumes, shared per BIOS or per game by
+      // the core's options; a save on a shared volume no rule gives a game
+      // is listed for the player to claim (#56).
+      'saturn': 'saturn',
+      'segacd': 'segacd',
+      'sega-cd': 'segacd',
+      'mega-cd': 'segacd',
     },
     layoutFor: (game, base) {
       if (base is! RetroArchSaveStrategy) return null;
       final core = base.coreIdFor(game);
-      // A DS core sigil has no row for (DeSmuME 2015) writes its own file:
-      // it stays with RetroArch's strategy.
-      if (_dsSlugs.contains(game.platformSlug?.toLowerCase()) && !_dsLayouts.contains(core)) return null;
+      // A core on these platforms that sigil has no row for writes its own
+      // files (DeSmuME 2015, Genesis Plus GX Wide's Sega CD): it stays with
+      // RetroArch's strategy.
+      final rows = _coreRows[_retroArchPlatforms[game.platformSlug?.toLowerCase()]];
+      if (rows != null && !rows.contains(core)) return null;
       return core;
     },
     // sigil's docs: LRPS2's shared cards are in <system>\pcsx2\memcards;
@@ -220,10 +230,23 @@ final sigilEmulators = <String, SigilEmulator>{
   ),
 };
 
-const _dsSlugs = {'nds', 'nintendo-ds', 'ds'};
+const _retroArchPlatforms = {
+  'nds': 'nds',
+  'nintendo-ds': 'nds',
+  'ds': 'nds',
+  'saturn': 'saturn',
+  'segacd': 'segacd',
+  'sega-cd': 'segacd',
+  'mega-cd': 'segacd',
+};
 
-/// The DS cores sigil has a row for (melonDS DS takes the default row).
-const _dsLayouts = {'melonds', 'melondsds', 'desmume'};
+/// sigil's platforms where only some cores have a row: the cores that do
+/// (melonDS DS takes the default row, RetroArch's own `{stem}.srm`).
+const _coreRows = {
+  'nds': {'melonds', 'melondsds', 'desmume'},
+  'saturn': {'mednafen_saturn', 'kronos', 'yabause', 'yabasanshiro'},
+  'segacd': {'genesis_plus_gx'},
+};
 
 /// RetroArch's core options for a game, as RetroArch reads them: the
 /// global `retroarch-core-options.cfg` (in `config\` and beside
@@ -472,6 +495,11 @@ class SigilSaveStrategy extends SaveStrategy {
         "and Gargosy can't take one game's save off it yet",
       );
     }
+    if (platform == 'saturn' || platform == 'segacd') {
+      throw SaveSyncNotPossibleException(
+        tr("it's in backup RAM other games may share, and Gargosy can't take one game's save out of it yet"),
+      );
+    }
     final SigilSyncCall call;
     final SigilCollected collected;
     try {
@@ -685,6 +713,10 @@ class SigilSaveStrategy extends SaveStrategy {
       -5 || -4 => "sigil can't read $filename as a save of this game$what.",
       -16 => 'More than one memory card could be the one the emulator uses$what.',
       -10 => 'A save with that name is already there$what.',
+      -12 => tr(
+        'Another game changed the backup RAM this save goes in since it last synced{0}. Play that game once so its save goes to RomM, then try again.',
+        [what],
+      ),
       -15 => "The emulator's settings keep no file for part of this save$what.",
       _ => "$filename couldn't be put in place: ${e.message}$what.",
     };
