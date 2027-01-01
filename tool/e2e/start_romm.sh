@@ -4,14 +4,14 @@
 # first scan. Prints the ROMM_E2E_* variables the tests read, and adds them
 # to $GITHUB_ENV on CI.
 #
-#   ROMM_VERSION=5.4.1 tool/e2e/start_romm.sh     # RomM's image tag (latest: newest)
+#   ROMM_VERSION=5.5.2 tool/e2e/start_romm.sh     # RomM's image tag (latest: newest)
 #   tool/e2e/start_romm.sh down                   # stop it and throw it away
 #
 # Needs Docker with Compose, curl, python3 and openssl (a Linux machine or WSL).
 set -euo pipefail
 
 here="$(cd "$(dirname "$0")" && pwd)"
-export ROMM_VERSION="${ROMM_VERSION:-5.4.1}"
+export ROMM_VERSION="${ROMM_VERSION:-5.5.2}"
 export E2E_DIR="${E2E_DIR:-$here/.work}"
 export ROMM_AUTH_SECRET_KEY="${ROMM_AUTH_SECRET_KEY:-$(openssl rand -hex 32)}"
 compose=(docker compose -p gargosy-e2e -f "$here/docker-compose.yml")

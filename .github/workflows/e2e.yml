@@ -1,7 +1,7 @@
 name: E2E
 
 # Gargosy's RomM calls against a real RomM in Docker (#242): the version
-# Gargosy is pinned to, and RomM's newest. On every PR, on main, and weekly,
+# Gargosy is built against, the oldest it supports, and RomM's newest (#328). On every PR, on main, and weekly,
 # so a change in RomM's newest release shows before players find it.
 # The same tests run against any RomM by hand: docs/e2e-tests.md.
 on:
@@ -18,6 +18,10 @@ on:
     - cron: '17 4 * * 1' # Mondays
   workflow_dispatch:
 
+permissions:
+  contents: read
+  issues: write
+
 jobs:
   e2e:
     name: RomM ${{ matrix.romm }}
@@ -26,9 +30,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        romm: ['5.4.1', 'latest']
+        romm: ['5.5.2', '5.4.1', 'latest']
     # RomM's newest breaking a call is news, not a reason to hold a PR; on
-    # main and the weekly run it fails, so it's seen.
+    # main and the weekly run it fails and opens an issue, so it's seen.
     continue-on-error: ${{ matrix.romm == 'latest' && github.event_name == 'pull_request' }}
     steps:
       - uses: actions/checkout@v7
@@ -50,3 +54,14 @@ jobs:
         env:
           E2E_DIR: ${{ runner.temp }}/romm-e2e
           ROMM_AUTH_SECRET_KEY: unused
+      - name: Tell an issue that RomM's newest fails
+        if: failure() && matrix.romm == 'latest' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="E2E: RomM's newest release fails"
+          version=$(docker image inspect rommapp/romm:latest --format '{{ index .Config.Labels "org.opencontainers.image.version" }}' 2>/dev/null || true)
+          body="The e2e tests fail against RomM's \`latest\` image${version:+ ($version)}: $RUN"
+          open=$(gh issue list --state open --search "\"$title\" in:title" --json number -q '.[0].number')
+          if [ -n "$open" ]; then gh issue comment "$open" --body "$body"; else gh issue create --title "$title" --body "$body"; fi
