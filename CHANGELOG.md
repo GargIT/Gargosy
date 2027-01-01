@@ -19,6 +19,12 @@ What changed in each release of Gargosy. The format follows
   (`0.11.0+handtest.43aa4b1`), so a test build can be told from a release.
   Releases look the same as before.
 
+### Fixed
+
+- On RomM 5.5, play time, Stats and play time limits count the play on
+  other devices again. RomM 5.5 refused Gargosy's request for them, so only
+  this PC's play counted (#325).
+
 ## [0.11.0] - 2026-11-22
 
 A smoother Gargosy: pages, the game page, the play screen and the Platforms
