@@ -128,7 +128,12 @@ void main() {
 
     group('magic byte detection', () {
       test('unknown extension with ZIP magic extracts on all platforms', () async {
+        // macOS and Linux run the real `unzip`; a Windows PC (or runner)
+        // without one in PATH tests Windows' own way only.
+        final hasUnzip =
+            Process.runSync(Platform.isWindows ? 'where' : 'which', ['unzip'], runInShell: true).exitCode == 0;
         for (final os in ['macos', 'linux', 'windows']) {
+          if (os != 'windows' && !hasUnzip) continue;
           final zipPath = await createZip({'magic.txt': 'content'});
           final renamedPath = p.join(tempDir.path, 'archive_$os.bin');
           await File(zipPath).copy(renamedPath);
