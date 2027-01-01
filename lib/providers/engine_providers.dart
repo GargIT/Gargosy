@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../sigil/sigil_profile.dart';
+import '../sigil/sigil_save_strategy.dart';
+import '../sigil/sigil_sync.dart';
 import '../core/emulator/game_launch_service.dart';
 import '../core/emulator/strategy_registry.dart';
 import '../core/save/backup_repository.dart';
@@ -165,4 +167,17 @@ final gameLaunchServiceProvider = FutureProvider<GameLaunchService?>((ref) async
     // Gargosy's own play-time log sends the sessions (`play_time.dart`).
     recordPlaySessions: false,
   );
+});
+
+/// #330: sigil's strategy for [emulatorId] when that emulator keeps saves
+/// per user of its own (Switch, Wii U, PS3, Xbox 360); null otherwise.
+final emulatorUsersStrategyProvider = Provider.family<SigilSaveStrategy?, String>((ref, emulatorId) {
+  final s = ref.watch(saveSyncServiceProvider)?.saveStrategyForEmulator(emulatorId);
+  return s is SigilSaveStrategy && s.hasUsers ? s : null;
+});
+
+/// The users [emulatorId] lists in the profile's folder (#330).
+final emulatorUsersProvider = FutureProvider.autoDispose.family<List<SigilProfile>, String>((ref, emulatorId) async {
+  final s = ref.watch(emulatorUsersStrategyProvider(emulatorId));
+  return s == null ? const <SigilProfile>[] : await s.emulatorUsers();
 });

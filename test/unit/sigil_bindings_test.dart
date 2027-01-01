@@ -62,6 +62,7 @@ void main() {
       expect(sizeOf<SigilSyncRequest>(), 272);
       expect(sizeOf<SigilSyncResult>(), 1112);
       expect(sizeOf<SigilSyncOtherId>(), 24);
+      expect(sizeOf<SigilSaveProfile>(), 128);
     });
 
     /// Where the field [set] writes lands: the first non-zero byte of a zeroed struct.

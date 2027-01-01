@@ -63,6 +63,19 @@ Checked on 2026-10-12 against argosy-sigil v1.0.0 and again on 2027-01-01 agains
 
 Standalone emulators through sigil since #330: mGBA for GBA too (`mgba_standalone`, `<stem>.sav` in `saves\`), melonDS (`melonds`, `<stem>.sav` in `portable\saves`), Azahar for 3DS (`azahar`: `sdmc\Nintendo 3DS\<zeros>\<zeros>\title\<high>\<low>\data\` and the title's extdata, the folder from RomM's `save_target` or title id, else the ROM; the `00000001/…` zip Azahar's own strategy uploaded is rooted at `data/` before sigil reads it, `lib/sigil/old_units.dart`; deleting takes only `data\00000001`), and Dolphin for Wii too (`dolphin_standalone`: `Wii\title\<category>\<code>\data\`, the unit a zip of `<code>/data/…`, the shape Dolphin's own strategy uploaded; the category from RomM's `save_target` or the disc's ticket, 00010000 when neither can be read; deleting takes only that `data` folder).
 
+The emulators that keep saves per user of their own go through sigil since #330, each root the folder that holds the emulator's base (`lib/sigil/sigil_emulators.dart`):
+
+| Emulator | sigil layout | Root in the profile | The game's id | Saves from before sigil |
+|---|---|---|---|---|
+| Eden | `eden` | `user\` (holds `nand\`) | RomM's title id, else Eden's strategy's (the ROM's header, its name) | its `<title>/…` zip: sigil reads it as the account save |
+| Ryujinx | `ryujinx` | `.` (holds `bis\`, `system\`) | as Eden | its `<index id>/0/…` zip, taken as `<title>/…` (`old_units.dart`) |
+| Cemu | `cemu` | `.` (holds `mlc01\`) | RomM's `save_target` or title id, else the game folder's `meta\meta.xml`, else a `.wua` read by sigil | its zip of all of `00050000\`: the game's own folder, as `<low>/…` |
+| RPCS3 | `rpcs3` | `.` (holds `dev_hdd0\`) | RomM's title id (`BLUS31426`), else the game folder's `PARAM.SFO` | its zip of `savedata\<id>*` folders: read as it is |
+| Xenia Canary | `xenia_canary` | `.` (holds `content\`, `--content_root`) | RomM's title id (8 hex), else the XEX | its `00000001/…` zip lacks the headers Canary lists a save by: refused |
+| xemu | `xemu` | `.` (holds `xbox_hdd.qcow2`) | RomM's title id (8 hex), else the XBE | none (xemu had no save sync); `hdd_path` and `eeprom_path` from `xemu.toml` |
+
+With one emulator user sigil takes it. With several, a sync is refused naming them until the player picks one under Settings → Emulator settings → Emulator users, kept in `profiles\<id>\sigil\<emulator>\user.txt` and passed as sigil's `profile`. Before Cemu or RPCS3 list any user (a new profile's first pull), saves go to the user a new install makes (`80000001`, `00000001`). Deleting this PC's save takes the files sigil read for the game (the user's and the shared save, Xenia's headers too); xemu's is refused (one drive image every game shares).
+
 ## Save states (state-sync plan, #58–#66)
 
 Where each emulator writes its states in a profile, and how far each is checked. "Code" means `test/unit/profile_state_dirs_test.dart` checks that the folder the emulator is told to use is the folder the save code reads; "hand" means a state made in one profile came down and resumed in another (`docs/hand-tests.md`).

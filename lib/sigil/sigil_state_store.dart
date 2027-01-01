@@ -69,4 +69,31 @@ class SigilStateStore {
     }
     _write(path, utf8.encode(jsonEncode(names)));
   }
+
+  String _userFile(String emulatorId) => p.join(dir, emulatorId, 'user.txt');
+
+  /// The emulator user the player said is theirs (#330: Switch, Wii U, PS3
+  /// and Xbox 360 emulators keep saves per user), by its folder's name;
+  /// null when none was picked.
+  String? user(String emulatorId) {
+    final f = io.File(_userFile(emulatorId));
+    try {
+      if (!f.existsSync()) return null;
+      final id = f.readAsStringSync().trim();
+      return id.isEmpty ? null : id;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// [id] becomes the emulator's user for this profile; null forgets it.
+  void setUser(String emulatorId, String? id) {
+    final path = _userFile(emulatorId);
+    if (id == null || id.trim().isEmpty) {
+      final f = io.File(path);
+      if (f.existsSync()) f.deleteSync();
+      return;
+    }
+    _write(path, utf8.encode(id.trim()));
+  }
 }

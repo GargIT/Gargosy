@@ -1199,4 +1199,14 @@ const deText = <String, String>{
   "winget keeps this Gargosy folder in its own package folder. Uninstalling with --purge, or from Windows' Installed apps, can delete your ROMs, emulators and saves with it. Back up the userdata folder first.": "winget legt diesen Gargosy-Ordner in seinem eigenen Paketordner ab. Eine Deinstallation mit --purge oder über „Installierte Apps“ in Windows kann deine ROMs, Emulatoren und Spielstände mit löschen. Sichere zuerst den Ordner userdata.",
   "it's in backup RAM other games may share, and Gargosy can't take one game's save out of it yet": "er liegt im Backup-RAM, das andere Spiele teilen können, und Gargosy kann den Spielstand eines Spiels noch nicht daraus entfernen",
   "Another game changed the backup RAM this save goes in since it last synced{0}. Play that game once so its save goes to RomM, then try again.": "Ein anderes Spiel hat das Backup-RAM, in das dieser Spielstand gehört, seit der letzten Synchronisierung geändert{0}. Spiele dieses Spiel einmal, damit sein Spielstand zu RomM kommt, und versuche es dann erneut.",
+  "it's on the Xbox's hard disk image, and Gargosy can't take one game's save off it yet": "er liegt im Festplattenabbild der Xbox, und Gargosy kann den Spielstand eines Spiels noch nicht daraus entfernen",
+  "The emulator has more than one user ({0}), and Gargosy doesn't know which is yours. Pick it under Settings → Emulator settings → Emulator users.": "Der Emulator hat mehr als einen Benutzer ({0}), und Gargosy weiß nicht, welcher deiner ist. Wähle ihn unter Einstellungen → Emulator-Einstellungen → Emulator-Benutzer.",
+  "Emulator users": "Emulator-Benutzer",
+  "These emulators keep saves per user of their own. With one user, its saves sync. With more, pick the one that is yours, so the right saves go to RomM.": "Diese Emulatoren speichern pro eigenem Benutzer. Mit einem Benutzer werden seine Spielstände synchronisiert. Bei mehreren wählst du deinen, damit die richtigen Spielstände zu RomM gehen.",
+  "{0} has no users yet. Start it once, then pick one here.":
+      "{0} hat noch keine Benutzer. Starte ihn einmal und wähle dann hier einen.",
+  "Your user in {0}": "Dein Benutzer in {0}",
+  "The only one there": "Der einzige dort",
+  "Not picked: {0} users": "Nicht gewählt: {0} Benutzer",
+  "No users yet": "Noch keine Benutzer",
 };

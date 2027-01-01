@@ -28,6 +28,7 @@ class SigilSyncCall {
     this.repair = false,
     this.claimed = const [],
     this.unitName,
+    this.profile,
   });
 
   /// A copy with [unitName] set: the name RomM stored the unit under.
@@ -47,6 +48,7 @@ class SigilSyncCall {
     repair: repair,
     claimed: claimed,
     unitName: unitName,
+    profile: profile,
   );
 
   /// sigil's layout id, e.g. `pcsx2_standalone`.
@@ -92,6 +94,33 @@ class SigilSyncCall {
   /// unit's kind from its bytes; the name places a save and picks an N64
   /// save's byte order (`.sra`, `.fla`, `.srm` are the emulators' order).
   final String? unitName;
+
+  /// Layouts with profiles (Switch, Wii U, PS3, Xbox 360): the emulator
+  /// user whose saves to take, by its folder's name (sigil's
+  /// `sigil_save_profile.id`); null lets sigil pick the one the emulator
+  /// lists, and refuse (-16) when it lists several.
+  final String? profile;
+}
+
+/// The sigil layouts that keep saves per emulator user (sigil's
+/// docs/save-units.md, "Profiles"), among those Gargosy syncs.
+const sigilProfileLayouts = {'cemu', 'eden', 'ryujinx', 'rpcs3', 'xenia_canary'};
+
+/// A user an emulator lists: [id] as its save folder is named, [name] its
+/// nickname, empty where the emulator keeps none (Xenia).
+class SigilProfile {
+  const SigilProfile(this.id, this.name);
+  final String id;
+  final String name;
+
+  @override
+  bool operator ==(Object other) => other is SigilProfile && other.id == id && other.name == name;
+
+  @override
+  int get hashCode => Object.hash(id, name);
+
+  @override
+  String toString() => name.isEmpty ? id : '$name ($id)';
 }
 
 /// What collect gathered.
@@ -153,9 +182,13 @@ class SigilRestored {
 
 /// sigil refused a collect or restore; [problem] names the save or file.
 class SigilSyncError extends SigilException {
-  const SigilSyncError(super.code, super.message, {this.problem = '', this.blocksShort = 0});
+  const SigilSyncError(super.code, super.message, {this.problem = '', this.blocksShort = 0, this.profiles = const []});
   final String problem;
   final int blocksShort;
+
+  /// Layouts with profiles: every user the emulator lists, when sigil gave
+  /// them (-16: more than one could take the game's saves).
+  final List<SigilProfile> profiles;
 
   @override
   String toString() => 'sigil: $message ($code)${problem.isEmpty ? '' : ': $problem'}';
@@ -173,8 +206,10 @@ String? sigilRootPath(String root, String relative) {
 }
 
 /// Every file directly in [root] and under [subdirs], 12 levels deep, as
-/// root-relative `/` paths (sigil's listing).
-List<String> sigilListing(String root, List<String> subdirs) {
+/// root-relative `/` paths (sigil's listing). [emptyFolders]: a layout with
+/// profiles, where a folder with nothing in it is listed too, ending in `/`
+/// (a game's empty save folder travels in its unit).
+List<String> sigilListing(String root, List<String> subdirs, {bool emptyFolders = false}) {
   final out = <String>{};
   final dir = io.Directory(root);
   if (!dir.existsSync()) return const [];
@@ -184,7 +219,9 @@ List<String> sigilListing(String root, List<String> subdirs) {
   void walk(String rel, int depth) {
     final d = io.Directory(p.join(root, rel));
     if (depth > 12 || !d.existsSync()) return;
-    for (final e in d.listSync()) {
+    final children = d.listSync();
+    if (emptyFolders && children.isEmpty && depth > 1) out.add('$rel/');
+    for (final e in children) {
       final child = '$rel/${p.basename(e.path)}';
       if (e is io.File) {
         out.add(child);
@@ -284,7 +321,7 @@ Object runSigilSync(String lib, SigilSyncCall call, Uint8List? unit) {
       final subdirsOut = arena<Pointer<Utf8>>(32);
       final n = subdirsFn(layout, subdirsOut, 32);
       final subdirs = [for (var i = 0; i < (n < 32 ? n : 32); i++) subdirsOut[i].toDartString()];
-      final listing = sigilListing(root, subdirs);
+      final listing = sigilListing(root, subdirs, emptyFolders: sigilProfileLayouts.contains(call.layout));
 
       // The game's identity: RomM's ids, else read from the ROM by sigil.
       Pointer<SigilResult> result = nullptr;
@@ -333,7 +370,8 @@ Object runSigilSync(String lib, SigilSyncCall call, Uint8List? unit) {
         ..listing = strings(listing)
         ..listingCount = listing.length
         ..open = open.nativeFunction
-        ..rootPath = s(root);
+        ..rootPath = s(root)
+        ..profile = call.profile == null ? nullptr : s(call.profile!);
       if (unit != null && call.unitName != null && call.unitName!.isNotEmpty) req.ref.unitName = s(call.unitName!);
       final state = call.state;
       if (state != null && state.isNotEmpty) {
@@ -359,6 +397,7 @@ Object runSigilSync(String lib, SigilSyncCall call, Uint8List? unit) {
             strerror(code).toDartString(),
             problem: res == nullptr ? '' : sigilText(res.ref.problem, 512),
             blocksShort: res == nullptr ? 0 : res.ref.blocksShort,
+            profiles: res == nullptr ? const [] : sigilProfilesAt(res.ref.profiles, res.ref.profileCount),
           );
         }
         if (res == nullptr) throw const SigilSyncError(sigilErrInvalidArg, 'sigil returned no result');
@@ -411,4 +450,70 @@ String _cString(Pointer<Uint8> at, int max) {
     b.add(c);
   }
   return String.fromCharCodes(b);
+}
+
+/// [count] `sigil_save_profile`s at [at].
+List<SigilProfile> sigilProfilesAt(Pointer<SigilSaveProfile> at, int count) => [
+  if (at != nullptr)
+    for (var i = 0; i < count; i++)
+      SigilProfile(sigilText((at + i).ref.id, sigilProfileIdMax), sigilText((at + i).ref.name, sigilProfileNameMax)),
+];
+
+/// The users [call]'s emulator lists under its save root (sigil's
+/// `sigil_save_profiles`), in the calling isolate; none on a layout
+/// without profiles or when the emulator lists none yet.
+List<SigilProfile> runSigilProfiles(String lib, SigilSyncCall call) {
+  SigilLibrary.path = lib;
+  final dll = SigilLibrary.open();
+  final subdirsFn = dll.lookupFunction<SigilLayoutSubdirsNative, SigilLayoutSubdirs>('sigil_save_layout_subdirs');
+  final openFile = dll.lookupFunction<SigilIoOpenNative, SigilIoOpen>('sigil_io_open_file');
+  final list = dll.lookupFunction<SigilSaveProfilesNative, SigilSaveProfiles>('sigil_save_profiles');
+  final free = dll.lookupFunction<SigilSaveProfilesFreeNative, SigilSaveProfilesFree>('sigil_save_profiles_free');
+  final root = p.normalize(call.saveRoot);
+  final open = NativeCallable<SigilSaveOpenFn>.isolateLocal((Pointer<Void> _, Pointer<Utf8> rel) {
+    final full = sigilRootPath(root, rel.toDartString());
+    if (full == null) return nullptr;
+    final path = full.toNativeUtf8();
+    try {
+      return openFile(path);
+    } finally {
+      malloc.free(path);
+    }
+  });
+  try {
+    return using((arena) {
+      Pointer<Utf8> s(String v) => v.toNativeUtf8(allocator: arena);
+      final layout = s(call.layout);
+      final subdirsOut = arena<Pointer<Utf8>>(32);
+      final n = subdirsFn(layout, subdirsOut, 32);
+      final subdirs = [for (var i = 0; i < (n < 32 ? n : 32); i++) subdirsOut[i].toDartString()];
+      final listing = sigilListing(root, subdirs);
+      final paths = arena<Pointer<Utf8>>(listing.isEmpty ? 1 : listing.length);
+      for (var i = 0; i < listing.length; i++) {
+        paths[i] = s(listing[i]);
+      }
+      final req = arena<SigilSaveRequest>();
+      req.ref
+        ..structVersion = sigilSaveRequestV1
+        ..layout = layout
+        ..platform = s(call.platform)
+        ..contentPath = s(call.contentPath)
+        ..listing = paths
+        ..listingCount = listing.length
+        ..open = open.nativeFunction
+        ..rootPath = s(root);
+      final out = arena<Pointer<SigilSaveProfile>>();
+      final count = arena<Size>();
+      final code = list(req, out, count);
+      if (code == sigilErrUnsupportedFormat) return const <SigilProfile>[];
+      if (code != sigilOk) throw SigilSyncError(code, 'sigil_save_profiles failed');
+      try {
+        return sigilProfilesAt(out.value, count.value);
+      } finally {
+        if (out.value != nullptr) free(out.value);
+      }
+    });
+  } finally {
+    open.close();
+  }
 }

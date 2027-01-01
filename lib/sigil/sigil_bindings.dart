@@ -286,7 +286,7 @@ final class SigilSyncResult extends Struct {
   external Array<Uint8> problem;
   @Uint32()
   external int blocksShort;
-  external Pointer<Void> profiles;
+  external Pointer<SigilSaveProfile> profiles;
   @Size()
   external int profileCount;
   @Array(64)
@@ -341,3 +341,32 @@ typedef SigilRestore = int Function(
 /// `void sigil_sync_result_free(sigil_sync_result *result)`.
 typedef SigilSyncResultFreeNative = Void Function(Pointer<SigilSyncResult> result);
 typedef SigilSyncResultFree = void Function(Pointer<SigilSyncResult> result);
+
+// ---- Profiles (sigil.h "Profiles", docs/save-units.md "Profiles") ----
+
+const sigilProfileIdMax = 64;
+const sigilProfileNameMax = 64;
+
+/// `sigil_save_profile`: a user the emulator lists, by its save folder's name.
+final class SigilSaveProfile extends Struct {
+  @Array(64)
+  external Array<Uint8> id;
+  @Array(64)
+  external Array<Uint8> name;
+}
+
+/// `int sigil_save_profiles(const sigil_save_request *req, sigil_save_profile **out, size_t *count)`.
+typedef SigilSaveProfilesNative = Int32 Function(
+  Pointer<SigilSaveRequest> req,
+  Pointer<Pointer<SigilSaveProfile>> out,
+  Pointer<Size> count,
+);
+typedef SigilSaveProfiles = int Function(
+  Pointer<SigilSaveRequest> req,
+  Pointer<Pointer<SigilSaveProfile>> out,
+  Pointer<Size> count,
+);
+
+/// `void sigil_save_profiles_free(sigil_save_profile *profiles)`.
+typedef SigilSaveProfilesFreeNative = Void Function(Pointer<SigilSaveProfile> profiles);
+typedef SigilSaveProfilesFree = void Function(Pointer<SigilSaveProfile> profiles);
