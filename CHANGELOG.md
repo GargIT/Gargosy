@@ -13,6 +13,12 @@ What changed in each release of Gargosy. The format follows
   PCSX2, DuckStation, PPSSPP, mGBA, MAME and ScummVM. ares and Azahar no
   longer put them beside the ROM or at the root of the drive (#233).
 
+### Fixed
+
+- On RomM 5.5, play time, Stats and play time limits count the play on
+  other devices again. RomM 5.5 refused Gargosy's request for them, so only
+  this PC's play counted (#325).
+
 ## [0.11.0] - 2026-11-22
 
 A smoother Gargosy: pages, the game page, the play screen and the Platforms

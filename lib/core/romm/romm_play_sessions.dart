@@ -102,16 +102,35 @@ class RommPlaySessions implements PlaySessionsApi {
     );
   }
 
+  /// RomM's largest page (#325): 5.5 answers 422 to a `limit` above 1000.
+  static const pageLimit = 1000;
+
+  /// Every session [query] matches, page after page until one comes back
+  /// short. RomM 5.5 ignores `limit` when `start_after` is set and sends all
+  /// of them after `offset`; the next page is then empty.
+  Future<List<dynamic>> _allPages(Map<String, dynamic> query) async {
+    final all = <dynamic>[];
+    while (true) {
+      final r = await dio.get(
+        '/api/play-sessions',
+        queryParameters: {...query, 'limit': pageLimit, 'offset': all.length},
+        options: auth(),
+      );
+      final page = r.data is List ? r.data as List : const [];
+      all.addAll(page);
+      if (page.length < pageLimit) return all;
+    }
+  }
+
   @override
   Future<PlayTime?> timeFor(String gameId) async {
-    final Response<dynamic> r;
+    final List<dynamic> list;
     try {
-      r = await dio.get('/api/play-sessions', queryParameters: {'rom_id': gameId, 'limit': 10000}, options: auth());
+      list = await _allPages({'rom_id': gameId});
     } on DioException catch (e) {
       if (e.response?.statusCode == 404) return null;
       rethrow;
     }
-    final list = r.data is List ? r.data as List : const [];
     var ms = 0;
     for (final s in list) {
       if (s is Map && s['duration_ms'] is int) ms += s['duration_ms'] as int;
@@ -121,19 +140,14 @@ class RommPlaySessions implements PlaySessionsApi {
 
   @override
   Future<List<RemoteSession>?> sessionsSince(DateTime since) async {
-    final Response<dynamic> r;
+    final List<dynamic> list;
     try {
-      r = await dio.get(
-        '/api/play-sessions',
-        queryParameters: {'start_after': since.toUtc().toIso8601String(), 'limit': 10000},
-        options: auth(),
-      );
+      list = await _allPages({'start_after': since.toUtc().toIso8601String()});
     } on DioException catch (e) {
       final status = e.response?.statusCode;
       if (status == 404 || status == 403) return null;
       rethrow;
     }
-    final list = r.data is List ? r.data as List : const [];
     return [
       for (final s in list)
         if (s is Map)
