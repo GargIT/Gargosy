@@ -18,6 +18,10 @@ What changed in each release of Gargosy. The format follows
 - On RomM 5.5, play time, Stats and play time limits count the play on
   other devices again. RomM 5.5 refused Gargosy's request for them, so only
   this PC's play counted (#325).
+- On RomM 5.5, a profile with an age limit no longer sees games rated above
+  it in the library, Search and Home. The Filters sheet has genres and
+  regions again, and a collection's page and Search can pick a platform
+  again. RomM 5.5 sends these values from a new place (#326).
 
 ## [0.11.0] - 2026-11-22
 

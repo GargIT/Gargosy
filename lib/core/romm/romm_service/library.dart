@@ -66,16 +66,28 @@ mixin _RommLibrary on _RommBase {
   /// Gargosy (#224): the age ratings across the library, as RomM's
   /// `age_ratings` filter takes them (`filter_values.age_ratings`), in one
   /// small request. Throws when RomM can't be read.
+  ///
+  /// RomM 5.5 (#326) reads them from `GET /api/roms/filter-values`; an older
+  /// RomM (404, or 422 where `/api/roms/{id}` takes the path) from a games page. An answer without them throws: an empty
+  /// list would let every game through.
   Future<List<String>> getLibraryAgeRatings() async {
-    final r = await _dio.get(
-      '/api/roms',
-      queryParameters: {'limit': 1, 'with_filter_values': true},
-      options: _authOptions,
-    );
-    final data = r.data;
-    final values = data is Map && data['filter_values'] is Map ? (data['filter_values'] as Map)['age_ratings'] : null;
+    Object? values;
+    try {
+      final r = await _dio.get('/api/roms/filter-values', options: _authOptions);
+      values = r.data is Map ? (r.data as Map)['age_ratings'] : null;
+    } on DioException catch (e) {
+      if (!olderRomm(e)) rethrow;
+      final r = await _dio.get(
+        '/api/roms',
+        queryParameters: {'limit': 1, 'with_filter_values': true},
+        options: _authOptions,
+      );
+      final data = r.data;
+      values = data is Map && data['filter_values'] is Map ? (data['filter_values'] as Map)['age_ratings'] : null;
+    }
+    if (values is! List) throw StateError("RomM sent no age ratings");
     return [
-      for (final v in values is List ? values : const [])
+      for (final v in values)
         if (v is String && v.trim().isNotEmpty) v,
     ];
   }

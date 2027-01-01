@@ -14,6 +14,7 @@ import '../platform/platform_info.dart';
 import '../../l10n/tr.dart';
 import 'install_request.dart';
 import 'romm_admin.dart';
+import 'romm_library_api.dart' show olderRomm;
 import 'romm_models.dart';
 import 'romm_state.dart';
 import 'sync_negotiate.dart';

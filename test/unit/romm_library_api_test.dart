@@ -60,6 +60,56 @@ void main() {
     expect(a.requests.single.headers['Authorization'], 'Bearer t');
   });
 
+  test("RomM 5.5 (#326): the filter values come from their own route, asked with the gallery's scope only", () async {
+    final a = FakeDioAdapter(
+      (r) => r.path == '/api/roms/filter-values'
+          ? (
+              status: 200,
+              body: {
+                'genres': ['Racing'],
+                'regions': ['EUR'],
+                'platforms': [5, 9],
+                'age_ratings': ['PEGI 3'],
+              },
+            )
+          : (
+              status: 200,
+              body: {
+                'items': [gameJson(1, 'Burnout 3')],
+                'total': 1,
+              },
+            ),
+    );
+    final q = const GalleryQuery(search: ' burn ', collectionId: 4).copyWith(genres: {'Racing'});
+    final page = await api(a).page(q, withFilterValues: true);
+    expect(page.filters!.genres, ['Racing']);
+    expect(page.filters!.regions, ['EUR']);
+    expect(page.filters!.platforms, [5, 9]);
+    final fv = a.requests.last;
+    expect(fv.path, '/api/roms/filter-values');
+    expect(fv.queryParameters, {'collection_id': 4, 'search_term': 'burn'});
+    expect(fv.headers['Authorization'], 'Bearer t');
+  });
+
+  test('a page without filter values asks nothing more; a RomM without the route (404 or 422) gives none', () async {
+    for (final status in [404, 422]) {
+      final a = FakeDioAdapter(
+        (r) => r.path == '/api/roms/filter-values'
+            ? (status: status, body: {'detail': 'x'})
+            : (
+                status: 200,
+                body: {
+                  'items': [gameJson(1, 'Okami')],
+                  'total': 1,
+                },
+              ),
+      );
+      expect((await api(a).page(const GalleryQuery())).filters, isNull);
+      expect(a.requests, hasLength(1));
+      expect((await api(a).page(const GalleryQuery(), withFilterValues: true)).filters, isNull);
+    }
+  });
+
   test('favourites, a collection and a search are scoped as RomM expects', () {
     expect(const GalleryQuery(favourites: true).toParams(offset: 0, limit: 1)['favorite'], true);
     expect(const GalleryQuery(collectionId: 3).toParams(offset: 0, limit: 1)['collection_id'], 3);
