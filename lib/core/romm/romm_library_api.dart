@@ -145,6 +145,19 @@ class GalleryQuery {
     lastPlayedOnly: lastPlayedOnly,
   );
 
+  /// The parameters that set the gallery's scope, which RomM's filter
+  /// values are read across (`RomFilterParams.scope_only`).
+  Map<String, dynamic> scopeParams() {
+    final term = search?.trim() ?? '';
+    return {
+      if (platformId != null) 'platform_ids': [platformId],
+      if (collectionId != null) 'collection_id': collectionId,
+      if (smartCollectionId != null) 'smart_collection_id': smartCollectionId,
+      if (virtualCollectionId != null) 'virtual_collection_id': virtualCollectionId,
+      if (term.isNotEmpty) 'search_term': term,
+    };
+  }
+
   Map<String, dynamic> toParams({
     required int offset,
     required int limit,
@@ -208,6 +221,10 @@ class GalleryQuery {
     lastPlayedOnly,
   );
 }
+
+/// A RomM before 5.5 asked for `/api/roms/filter-values` (#326): 404, or
+/// 422 where its `/api/roms/{id}` takes the path and refuses the id.
+bool olderRomm(DioException e) => e.response?.statusCode == 404 || e.response?.statusCode == 422;
 
 /// The values a gallery's filters can take (RomM's `filter_values`).
 class FilterValues {
@@ -439,6 +456,20 @@ class RommLibraryApi implements LibraryApi {
 
   static const pageSize = 48;
 
+  /// RomM 5.5's `GET /api/roms/filter-values` (#326): the values across the
+  /// gallery's scope (platform, collection, search), whatever else is picked.
+  /// Null from a RomM without the route ([olderRomm]).
+  Future<FilterValues?> filterValues(GalleryQuery q) async {
+    final Response<dynamic> r;
+    try {
+      r = await dio.get('/api/roms/filter-values', queryParameters: q.scopeParams(), options: auth());
+    } on DioException catch (e) {
+      if (olderRomm(e)) return null;
+      rethrow;
+    }
+    return r.data is Map<String, dynamic> ? FilterValues.fromJson(r.data as Map<String, dynamic>) : null;
+  }
+
   @override
   Future<GalleryPage> page(
     GalleryQuery q, {
@@ -467,10 +498,16 @@ class RommLibraryApi implements LibraryApi {
     final total = data['total'] is int ? data['total'] as int : offset + games.length;
     final fv = data['filter_values'];
     final ci = data['char_index'];
+    // RomM 5.5 (#326) sends no `filter_values` with the page: they have a route of their own.
+    final filters = !withFilterValues
+        ? null
+        : fv is Map<String, dynamic>
+        ? FilterValues.fromJson(fv)
+        : await filterValues(q);
     return GalleryPage(
       games: games,
       total: total,
-      filters: withFilterValues && fv is Map<String, dynamic> ? FilterValues.fromJson(fv) : null,
+      filters: filters,
       charIndex: withCharIndex && ci is Map
           ? {
               for (final e in ci.entries)

@@ -2,6 +2,8 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gargosy/core/romm/age_filter.dart';
 import 'package:gargosy/core/romm/romm_library_api.dart';
+import 'package:gargosy/core/romm/romm_models.dart';
+import 'package:gargosy/core/romm/romm_service.dart';
 import 'package:gargosy/profiles/age_limit.dart';
 
 import '../helpers/fake_dio_adapter.dart';
@@ -115,5 +117,62 @@ void main() {
     expect([for (final g in await a.recommended()) g.id], ['1']);
     expect([for (final g in await a.similar('9')) g.id], ['1']);
     expect((await a.randomGame())?.id, '1');
+  });
+
+  group("the library's ratings (#326)", () {
+    RommService romm(FakeReply Function(RequestOptions) reply) =>
+        RommService(RomMConfig(baseUrl: 'http://romm', username: '', password: '', token: 'tok'))
+          ..dio.httpClientAdapter = FakeDioAdapter(reply);
+
+    test("RomM 5.5: from /api/roms/filter-values, the whole library's", () async {
+      final asked = <RequestOptions>[];
+      final ratings = await romm((r) {
+        asked.add(r);
+        return (
+          status: 200,
+          body: {
+            'age_ratings': ['PEGI 18', ' ', 'E'],
+            'genres': <String>[],
+          },
+        );
+      }).getLibraryAgeRatings();
+      expect(ratings, ['PEGI 18', 'E']);
+      expect(asked.single.path, '/api/roms/filter-values');
+      expect(asked.single.queryParameters, isEmpty);
+    });
+
+    test('a RomM before 5.5 (404 or 422 on the route): from a games page as before', () async {
+      for (final status in [404, 422]) {
+        final ratings = await romm(
+          (r) => r.path == '/api/roms/filter-values'
+              ? (status: status, body: {'detail': 'x'})
+              : (
+                  status: 200,
+                  body: {
+                    'items': <Object>[],
+                    'total': 0,
+                    'filter_values': {
+                      'age_ratings': ['M'],
+                    },
+                  },
+                ),
+        ).getLibraryAgeRatings();
+        expect(ratings, ['M']);
+      }
+    });
+
+    test('an answer without ratings throws, never an empty list that lets every game through', () async {
+      // RomM 5.5's games page has no filter_values: before #326 this read as "nothing rated".
+      expect(
+        romm(
+          (r) => r.path == '/api/roms/filter-values'
+              ? (status: 404, body: {'detail': 'x'})
+              : (status: 200, body: {'items': <Object>[], 'total': 0}),
+        ).getLibraryAgeRatings(),
+        throwsStateError,
+      );
+      expect(romm((r) => (status: 200, body: {'genres': <String>[]})).getLibraryAgeRatings(), throwsStateError);
+      expect(await romm((r) => (status: 200, body: {'age_ratings': <String>[]})).getLibraryAgeRatings(), isEmpty);
+    });
   });
 }
