@@ -48,7 +48,7 @@ Uninstalling with `--purge`, or from Windows' Installed apps, can delete your ga
 it, so back up `userdata\` first. Either way, update with the package manager (`scoop update
 gargosy`, `winget upgrade GargIT.Gargosy`); Gargosy's own Update tells you to.
 
-**RomM version.** Gargosy needs RomM 4.8 or newer, and works best with 5.3 or newer (tested on 5.3.1).
+**RomM version.** Gargosy needs RomM 4.8 or newer, and works best with 5.4 or newer (tested on 5.4.1–5.5.2).
 Pairing with a phone needs 5.0; before that you log in with username and password. Before 5.3, RomM
 doesn't send game ids (disc serials, title ids), so Gargosy reads them from the ROM itself.
 
