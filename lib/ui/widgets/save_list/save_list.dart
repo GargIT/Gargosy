@@ -33,6 +33,7 @@ class SaveList extends StatefulWidget {
     this.onDelete,
     this.onShare,
     this.footer,
+    this.heldSaveIds = const {},
   });
 
   final PlayView view;
@@ -49,6 +50,9 @@ class SaveList extends StatefulWidget {
 
   /// Under the list (the narrow play screen's "N hidden · Show all").
   final Widget? footer;
+
+  /// #341: the RomM saves a snapshot of the game's save history holds.
+  final Set<int> heldSaveIds;
 
   /// The list's own width from which This PC and On RomM sit side by side.
   static const twoColumnWidth = 1100.0;
@@ -82,6 +86,7 @@ class _SaveListState extends State<SaveList> {
       nameOf: widget.nameOf,
       chosen: !manage && _isChosen(r),
       onRomm: r.entry.source == SaveSource.local && widget.view.isOnRomm(r.entry),
+      inHistory: romm && widget.heldSaveIds.contains(r.entry.rommSave?['id']),
       showChoice: !manage,
       onActivate: manage
           ? (movable || deletable ? () => _menu(r.entry, restorable: restorable) : null)

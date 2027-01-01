@@ -19,6 +19,7 @@ class SaveRow extends StatelessWidget {
     required this.nameOf,
     this.chosen = false,
     this.onRomm = false,
+    this.inHistory = false,
     this.showChoice = true,
     this.onActivate,
     this.onDetail,
@@ -30,6 +31,9 @@ class SaveRow extends StatelessWidget {
   final String Function(SaveMaker) nameOf;
   final bool chosen;
   final bool onRomm;
+
+  /// #341: a RomM save a snapshot of the game's save history holds.
+  final bool inHistory;
 
   /// The radio mark (choose mode).
   final bool showChoice;
@@ -116,6 +120,7 @@ class SaveRow extends StatelessWidget {
                 if (row.fit.kind == SaveFitKind.converted) tag(tr('converted'), GColors.primary),
                 if (onRomm) tag(tr('on RomM'), GColors.success),
                 if (e.shared) tag(tr('shared'), GColors.gargosyTeal),
+                if (inHistory) tag(tr('save history'), GColors.fgSecondary),
               ],
             ),
           ),

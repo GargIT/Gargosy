@@ -533,3 +533,9 @@ The other emulators (`docs/emulator-profiles.md` "Screenshots"; read from their 
 199. [ ] Xbox 360 in Xenia Canary, signed in to a profile: a save goes up and comes down on another Gargosy profile and plays. A 0.11.0 upload is refused, saying why.
 200. [ ] Xbox in xemu: a game's save goes up and comes down into another profile's hard disk image and loads; the image's other games stay as they were. Deleting this PC's save is refused, saying why.
 201. [ ] Switch in Ryujinx (imported): a save uploaded by 0.11.0 comes down for a game Ryujinx never started and plays; a new one goes up.
+
+## Save history on RomM 5.5 (#341)
+
+202. [ ] On RomM 5.5.2, a game played on this PC and on another device (Argosy, or RomM's web player): the Saves tab shows Save history; it lists the game's history with its number of versions and the newest one's device. A opens its versions, newest first, each with its device and size; Older versions loads more. Only with a controller: A, Y, X and B do what the hints say.
+203. [ ] In a history's versions, A on an older one → Put on this PC → asks, then the save from then plays in the emulator, and Gargosy's backups hold the one it replaced. Y pins a version (tagged pinned, and pinned in RomM's web UI); Y again unpins it.
+204. [ ] A save that RomM keeps in the history (a migrated one, or after Argosy synced the game) is tagged save history on the Saves tab; hold A on it says why and asks RomM nothing. X on a history deletes it after asking; RomM's web UI shows it gone, with its newest version kept as a backup. On RomM 5.4 the Saves tab shows no Save history.

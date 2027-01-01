@@ -180,6 +180,48 @@ void main() {
       }
     });
 
+    test("lists a game's save history, pins a version and deletes the history (#341)", () async {
+      final history = await player.romm.saveHistoryOrNull(game.id);
+      if (history == null) {
+        // A RomM before 5.5 has no channels: the Saves tab shows no history.
+        markTestSkipped('RomM keeps no save history before 5.5');
+        return;
+      }
+      final slot = 'gargosy-e2e-history';
+      final ids = <int>[];
+      String? channel;
+      var deleted = false;
+      try {
+        for (final seed in [5, 6]) {
+          final file = await fileOf('${E2eEnv.mark} history.srm', bytesOf(8 * 1024, seed));
+          final up = await player.romm.uploadSave(game.id, file, emulator: 'gargosy-e2e', slot: slot);
+          expect(up.ok, isTrue, reason: 'conflict: ${up.conflict}');
+          ids.add(up.saved!['id'] as int);
+          channel ??= up.saved!['channel_id'] as String?;
+        }
+        expect(channel, isNotNull, reason: 'RomM 5.5 files a slot upload under the slot\'s channel');
+        final after = (await player.romm.saveHistoryOrNull(game.id))!;
+        final mine = after.own.where((c) => c.id == channel).single;
+        expect(mine.label, slot);
+        final versions = await player.romm.snapshotsOf(channel!);
+        expect(versions.length, mine.snapshotCount.clamp(0, 50));
+        if (versions.isNotEmpty) {
+          expect(await player.romm.setSnapshotPinned(versions.first.id, true), isTrue);
+          expect((await player.romm.snapshotsOf(channel)).first.isPinned, isTrue);
+          expect(await player.romm.setSnapshotPinned(versions.first.id, false), isTrue);
+        }
+        deleted = await player.romm.deleteChannel(channel);
+        expect(deleted, isTrue);
+        expect((await player.romm.saveHistoryOrNull(game.id))!.channels.where((c) => c.id == channel), isEmpty);
+      } finally {
+        try {
+          await player.romm.deleteSaves(ids);
+        } on HeldInSaveHistory {
+          if (!deleted && channel != null) await player.romm.deleteChannel(channel);
+        }
+      }
+    });
+
     test('uploads a state, labels it and pulls it back', () async {
       final bytes = bytesOf(4 * 1024, 2);
       final file = await fileOf('${E2eEnv.mark} state.state', bytes);

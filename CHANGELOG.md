@@ -12,6 +12,11 @@ What changed in each release of Gargosy. The format follows
   to RomM after the game too, as they already did from RetroArch, Dolphin,
   PCSX2, DuckStation, PPSSPP, mGBA, MAME and ScummVM. ares and Azahar no
   longer put them beside the ROM or at the root of the drive (#233).
+- Save history on RomM 5.5: the Saves tab's Save history lists the game's
+  save histories and their versions, from which device each came. A version
+  goes on this PC (the save there backed up first) or is pinned so RomM
+  keeps it; a whole history can be deleted. A save RomM keeps in the history
+  is tagged, and Delete says why instead of asking RomM (#341).
 
 ### Changed
 
